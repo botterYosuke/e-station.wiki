@@ -1,86 +1,73 @@
 ---
-title: 操作ガイド
+title: e-station Wiki
 ---
 
-# e-station 操作ガイド
+# e-station Wiki
 
-![e-station screenshot](assets/screenshot.png)
+<p align="center">
+  <img src="assets/hero.avif" alt="e-station hero" width="100%" />
+</p>
 
-**e-station** は Rust 製のデスクトップ・マーケットチャートアプリです。
-[flowsurface](https://flowsurface.com/) をベースに、**国内株式（立花証券 e支店）**
-**過去データのリプレイ**・**仮想売買 / PnL 管理** を加えた拡張版です。
+![e-station hero](assets/screenshot.png)
 
-複数のチャートペインを 1 画面に並べ、ローソク足・板ヒートマップ・フットプリント・
-歩み値・DOM をリアルタイムに同時表示できます。
+**e-station** は、[Flowsurface](https://flowsurface.com/) のマイクロストラクチャ分析体験を土台に、**日本株（立花証券 e支店）** と **NautilusTrader ベースの REPLAY / 仮想売買** を統合したデスクトップ型トレーディングワークステーションです。
 
----
+GitHub の README だけでは拾いにくい「何ができるか」「どのモードで何が違うか」「どこから触り始めるべきか」を、この Wiki で整理しています。
 
-## ✨ 何ができる？（パッと見ガイド）
+## このアプリの芯
 
-| やりたいこと | 使う機能 | 詳細 |
+- **見る**: ローソク足だけでなく、Heatmap / DOM / Footprint / Time & Sales まで同じ画面で扱える
+- **切り替える**: マルチペインとリンクグループで、複数銘柄・複数視点を素早く往復できる
+- **試す**: REPLAY モードでは過去データの再生と仮想注文を同じ UI で回せる
+- **つなぐ**: Rust UI と Python エンジンが分離されており、HTTP API から自動化もしやすい
+
+## e-station の立ち位置
+
+競合ツールをざっくり並べると、e-station は次の中間にいます。
+
+| 系統 | 強み | e-station との関係 |
 |---|---|---|
-| 🕯 リアルタイムにローソク足を見る | **Kline Chart** | [チャート](charts#kline-chart) |
-| 🌡 板の厚みと約定の流れを可視化する | **Heatmap Chart** | [チャート](charts#heatmap-chart) |
-| 📊 価格帯ごとの売買バランスを見る | **Footprint Chart** | [チャート](charts#footprint-chart) |
-| 💸 約定をリアルタイムで流し読みする | **Time & Sales** | [チャート](charts#time--sales) |
-| 📚 板情報（L2 Depth）を見る | **DOM / Ladder** | [チャート](charts#dom--ladder) |
-| 🆚 複数銘柄の値動きを比較する | **Comparison Chart** | [チャート](charts#comparison-chart) |
-| ⏪ 過去の相場を再生して練習する | **REPLAY モード** | [リプレイ](replay) |
-| 🧪 仮想注文で PnL シミュレーションする | **REPLAY 仮想取引** | [リプレイ](replay#仮想取引replay-モード中) |
-| 🇯🇵 国内株を立花証券から発注する | **Order Entry** | [注文](orders) |
-| 🪟 別モニタにペインを切り出す | **ポップアウトウィンドウ** | [設定](settings#ポップアウトウィンドウ) |
-| 🤖 外部ツールから操作する | **HTTP API** | [設定](settings#http-api外部制御) |
+| **TradeStation / NautilusTrader** | 高度な分析・戦略・自動売買 | e-station は裁量 UI を厚くしつつ、REPLAY 側で NautilusTrader を活用 |
+| **HYPER SBI 2 / マネックストレーダー / kabuステーション / ネットストック・ハイスピード / MARKETSPEED** | 国内株の発注・銘柄監視・ブローカー密着 UX | e-station は国内株注文を取り込みつつ、板ヒートマップやマルチペイン観測を前面に出す |
+| **Flowsurface** | オーダーフロー可視化、ヒートマップ、軽量な Rust デスクトップ | e-station の UX と視覚言語のベース。そこに日本株・REPLAY・注文機能を拡張 |
 
----
+言い換えると、**「国内株も扱える Flowsurface 系の観測 UI」** と **「裁量トレードに寄せた軽量フロントエンド付き Nautilus 系 REPLAY 環境」** の両方を狙っているのが e-station です。
 
-## 🌡 板ヒートマップでマーケット構造を見る
+## まず知っておきたい 2 モード
 
-![Heatmap DOM](assets/heatmap.png)
+e-station は現在、**起動時にモードを固定**して使います。
 
-価格 × 時間のグリッドに、板の厚み（bid/ask 流動性）と約定ボリュームを
-重ねて表示します。価格グルーピングは表示倍率に合わせて自動で調整され、
-オプションでボリュームプロファイルも重ねられます。
+| モード | 目的 | 主な特徴 |
+|---|---|---|
+| **`--mode live`** | リアルタイム監視・立花証券での実運用 | 取引所 / 立花証券のストリームを購読。Depth 系ペインが使える |
+| **`--mode replay`** | 過去データ再生・検証・仮想売買 | `/api/replay/load` でデータ投入。REPLAY 用の注文一覧・買付余力ペインが自動生成される |
 
-→ [Heatmap Chart の詳細](charts#heatmap-chart)
+> 旧ドキュメントにあった「LIVE / REPLAY を画面上で即時トグルする」説明は、現行実装とはズレます。現在は **CLI の `--mode` 指定が前提**です。
 
----
+## 代表的な画面
 
-## 📐 マルチペイン・レイアウト
+![Heatmap view](assets/heatmap.png)
 
-ペインを縦横に分割し、同じ銘柄を異なる切り口（足種・チャート種類）で
-並べたり、複数銘柄を並べてリンクグループ（A〜I）で一括銘柄切替できます。
+Flowsurface 由来の強みは、単なるローソク足表示ではなく、**板の厚み・約定の偏り・価格帯ごとの反応**を 1 画面の中で読めることです。  
+そのうえで e-station は、国内株や REPLAY にも同じ「観測の型」を持ち込もうとしています。
 
-レイアウトは保存・切替可能で、別ウィンドウへのポップアウトにも対応します。
+## 何から読めばいい？
 
-→ [基本的な使い方 — ペイン操作](getting-started#ペイン操作)
+1. [Getting Started](getting-started.md)  
+   起動方法、`live / replay` の違い、最初の 10 分で触るべき操作。
+2. [Charts](charts.md)  
+   Heatmap / Kline / Footprint / DOM / Time & Sales / Comparison の見どころ。
+3. [Replay](replay.md)  
+   REPLAY モードの起動、`/api/replay/load`、速度制御、仮想注文。
+4. [Orders](orders.md)  
+   立花証券の live 注文と、REPLAY 注文一覧 / 仮想買付余力の違い。
+5. [Settings](settings.md)  
+   レイアウト、テーマ、データ保存先、HTTP API、接続まわり。
 
----
+## 参照元と謝辞
 
-## 🏛 対応取引所
+- フォーク元: [Flowsurface](https://flowsurface.com/) / [flowsurface-rs/flowsurface](https://github.com/flowsurface-rs/flowsurface)
+- 実装リポジトリ: [botterYosuke/e-station](https://github.com/botterYosuke/e-station)
+- REPLAY エンジンの基盤: [NautilusTrader](https://nautilustrader.io/)
 
-| 取引所 | チャート | 板・歩み値 | リプレイ | 注文 |
-|--------|:---:|:---:|:---:|:---:|
-| Binance Spot / Linear / Inverse | ✅ 全 tf | ✅ | ✅ 完全 | — |
-| Bybit | ✅ 全 tf | ✅ | ⚠️ kline のみ | — |
-| Hyperliquid | ✅ 全 tf | ✅ | ⚠️ kline のみ | — |
-| OKX | ✅ 全 tf | ✅ | ⚠️ kline のみ | — |
-| MEXC | ✅ 全 tf | ✅ | ⚠️ kline のみ | — |
-| 立花証券 e支店 | ✅ 日足のみ | ✅ | ⚠️ 日足のみ | ✅ |
-
----
-
-## 📖 目次（深掘り）
-
-1. [基本的な使い方](getting-started) — 起動・画面構成・ペイン分割・銘柄切替・ヘッダーバー
-2. [チャート](charts) — 6 種のペインタイプとそれぞれの設定
-3. [リプレイ](replay) — 過去再生・速度切替・仮想取引・HTTP API
-4. [注文（立花証券）](orders) — Order Entry / Order List / Buying Power
-5. [設定・カスタマイズ](settings) — テーマ・タイムゾーン・レイアウト保存・HTTP API
-
----
-
-## 🔗 関連リンク
-
-- フォーク元: [flowsurface.com](https://flowsurface.com/) / [GitHub](https://github.com/akenshaw/flowsurface)
-- e-station リポジトリ: [github.com/botterYosuke/e-station](https://github.com/botterYosuke/e-station)
-- エンジニア向け実装仕様書: [docs/](https://botteryosuke.github.io/e-station/)
+この Wiki の画像は、フォーク元 Flowsurface 系のビジュアル資産を活かしつつ、e-station の実装内容に合わせて再構成しています。

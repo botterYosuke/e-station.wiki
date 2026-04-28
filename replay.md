@@ -1,200 +1,102 @@
-# リプレイ機能
+# Replay
 
-過去のチャートデータを再生し、当時の動きを体験できる機能。REPLAY モード中は仮想注文も出せる。
+e-station の REPLAY は、単なるチャート再生ではなく、**NautilusTrader ベースの再生エンジン**と **デスクトップ UI** をつないだ検証モードです。
 
-> **要するに**：F5 で REPLAY モードに切替 → 開始終了時刻を入力して ▶ で再生。
-> 速度は 1x〜10x まで切替可能。再生中は仮想注文（パスワード不要）で PnL シミュレーションができる。
+## 最初に押さえること
 
-## こんなときに使う
+- REPLAY は **`--mode replay` で起動**する
+- データは画面操作ではなく **`/api/replay/load`** から投入する
+- 読み込み後、Candle / Time & Sales / REPLAY 注文一覧 / REPLAY 買付余力が自動生成される
+- 速度は `ReplayControl` ペインまたは **`/api/replay/control`** で切り替える
 
-| シナリオ | 使い方 |
-|---|---|
-| 過去のボラ局面を練習する | 期間を指定して 1x〜2x で再生、Footprint・Time & Sales を観察 |
-| 戦略のスポットチェック | 期間を指定し ⏭（次バー）で 1 本ずつ進める |
-| 仮想売買で PnL を確かめる | REPLAY 中に Order Entry を開いて仮想注文 |
-| 自動テスト / バッチ検証 | HTTP API（`/api/replay/...`）でスクリプトから操作 |
-
----
-
-## LIVE ↔ REPLAY 切替
-
-- ヘッダーバーの **`[LIVE]`** または **`[REPLAY]`** ボタンをクリック
-- キーボード: **F5**
-- HTTP API: `POST /api/replay/toggle`
-
-LIVE → REPLAY に切り替えると、WebSocket が切断されてリアルタイム更新が止まる。REPLAY → LIVE に戻ると再接続される。
-
----
-
-## 再生の開始
-
-1. **REPLAY モードに切り替える**（上記）
-
-2. **期間を入力する**
-
-   ヘッダーバーの入力フィールドに開始・終了を入力:
-   ```
-   2026-04-01 09:00  ~  2026-04-01 15:00
-   ```
-   フォーマット: `YYYY-MM-DD HH:MM`（UTC として解釈）
-
-3. **▶ ボタンを押す**
-
-   - データをサーバーから取得開始（`Loading...` 表示）
-   - 取得完了後、自動で再生スタート
-
----
-
-## 再生中の操作
-
-| 操作 | 説明 |
-|------|------|
-| **⏸ 一時停止** | 現在時刻で停止する |
-| **▶ 再開** | 停止中から再生を再開 |
-| **⏭ 次バー** | 1 本分だけ進む（Paused 中のみ）|
-| **◀ 前バー** | 1 本分だけ戻す |
-| **⏮ リセット** | 開始位置に戻して停止 |
-| **1x / 2x ボタン** | 再生速度を変える（1x → 2x → 5x → 10x → 1x） |
-
-### 再生速度
-
-| 速度 | 1 バーあたりの時間（wall time） |
-|------|-------------------------------|
-| 1x | 100ms |
-| 2x | 50ms |
-| 5x | 20ms |
-| 10x | 10ms |
-
-速度を変えても再生位置はリセットされない。
-
-### 再生中のペイン操作
-
-リプレイ再生中でも以下の操作が可能:
-
-- **ペインの追加・削除**（追加したペインはそのタイムフレームのデータを自動で取得して追いつく）
-- **タイムフレームの変更**（変更すると開始位置にリセットされる）
-- **銘柄の変更**（変更すると開始位置にリセットされる）
-
-リプレイ中に変更できない操作:
-
-- **ペインの drag/resize**（レイアウト変更は不可）
-
----
-
-## 取引所・データ種別ごとの対応状況
-
-| 取引所 | ローソク足 | 歩み値（Trades） |
-|--------|-----------|-----------------|
-| Binance Spot / Linear / Inverse | ✅ 全 tf | ✅ |
-| Bybit | ✅ 全 tf | — |
-| Hyperliquid | ✅ 全 tf | — |
-| OKX | ✅ 全 tf | — |
-| MEXC | ✅ 全 tf | — |
-| 立花証券 | ✅ 日足のみ | — |
-
-**板情報（Depth）はすべての取引所でリプレイ不可**（過去スナップショット API 非提供）。ヒートマップ・DOM・Ladder ペインにはリプレイ中に「Replay: Depth unavailable」が表示される。
-
----
-
-## 仮想取引（REPLAY モード中）
-
-REPLAY モード中は、証券 API を使わない仮想注文が出せる。
-
-### 注文の出し方
-
-1. サイドバーの **🖊（鉛筆）** ボタン → **Order Entry** を選択してペインを開く
-2. 売買区分・数量・価格を入力
-3. **「仮想注文確認」** ボタンを押す（パスワード入力は不要）
-4. 確認モーダルで発注
-
-REPLAY モード中は注文パネルに **「⏪ REPLAYモード中 — 注文は無効です」** バナーが表示され、パスワード欄が非表示になる。
-
-### 約定ルール
-
-| 注文種別 | 約定タイミング |
-|---------|--------------|
-| 成行 | 次の tick（バー）で、その tick の最初の価格で約定 |
-| 指値買い | `約定価格 ≤ 指値` のトレードが届いた tick で約定 |
-| 指値売り | `約定価格 ≥ 指値` のトレードが届いた tick で約定 |
-
-**注意**: 現時点では StepForward 時にローソク足の終値から合成したトレードで約定判定を行う。リアルな tick データによる判定は Phase 2 予定。
-
-### 約定通知
-
-約定すると Toast 通知が表示される:
-```
-[仮想] 約定: BTCUSDT Long 0.1 @ 92500.00
-```
-
-### ポートフォリオの確認
-
-HTTP API で確認できる:
+## 起動
 
 ```bash
-curl http://127.0.0.1:9876/api/replay/portfolio
+cargo run -- --mode replay
 ```
 
-```json
-{
-  "cash": 985250.0,
-  "unrealized_pnl": 230.5,
-  "realized_pnl": 1200.0,
-  "total_equity": 986680.5,
-  "open_positions": [ ... ],
-  "closed_positions": [ ... ]
-}
-```
+## データの読み込み
 
-- 初期資金: 1,000,000 固定
-- seek（リセット・巻き戻し）するとポートフォリオも初期化される
-
-### HTTP API で仮想注文を出す
+代表的な流れは次のとおりです。
 
 ```bash
-# 成行買い
-curl -X POST http://127.0.0.1:9876/api/replay/order \
-  -H "Content-Type: application/json" \
-  -d '{"ticker":"BTCUSDT","side":"buy","qty":0.1,"order_type":"market"}'
-
-# 指値売り
-curl -X POST http://127.0.0.1:9876/api/replay/order \
-  -H "Content-Type: application/json" \
-  -d '{"ticker":"BTCUSDT","side":"sell","qty":0.1,"order_type":{"limit":93000.0}}'
+curl -X POST http://127.0.0.1:9876/api/replay/load ^
+  -H "Content-Type: application/json" ^
+  -d "{\"instrument_id\":\"7203.TSE\",\"start_date\":\"2024-01-01\",\"end_date\":\"2024-03-31\",\"granularity\":\"Daily\"}"
 ```
 
----
+ポイント:
 
-## 起動時のリプレイ復元
+- REPLAY API はローカル HTTP サーバー `127.0.0.1:9876` で受ける
+- 同時に扱える銘柄数には上限がある
+- 読み込み成功時、UI 側で REPLAY 用ペイン生成が走る
 
-`POST /api/app/save` または通常終了で保存した状態に REPLAY 構成が含まれている場合、次回起動時に同じ区間を停止状態で復元する。
+## 何が自動で出るか
 
-手動で無効にするには: LIVE モードに切り替えてから状態を保存する。
+1. 対象銘柄の **Kline ペイン**
+2. 対象銘柄の **Time & Sales ペイン**
+3. セッション共通の **REPLAY 注文一覧**
+4. セッション共通の **REPLAY 買付余力**
 
----
+これに加えて、自分で `ReplayControl` ペインを置くと速度変更がしやすくなります。
 
-## HTTP API によるリプレイ制御
+## 速度制御
 
-外部スクリプトやツールからリプレイを操作できる。
+### UI から
+
+- `ReplayControl` ペインで `1x / 10x / 100x` を選ぶ
+
+### HTTP API から
 
 ```bash
-# 現在の状態を確認
-curl http://127.0.0.1:9876/api/replay/status
-
-# リプレイ範囲を初期化
-curl -X POST http://127.0.0.1:9876/api/replay/toggle \
-  -H "Content-Type: application/json" \
-  -d '{"start":"2026-04-01 09:00","end":"2026-04-01 15:00"}'
-
-# 1 バー進む
-curl -X POST http://127.0.0.1:9876/api/agent/session/default/step
-
-# 指定時刻まで進む
-curl -X POST http://127.0.0.1:9876/api/agent/session/default/advance \
-  -H "Content-Type: application/json" \
-  -d '{"until_ms":1775008800000}'
-
-# 範囲の先頭へ戻る
-curl -X POST http://127.0.0.1:9876/api/agent/session/default/rewind-to-start
+curl -X POST http://127.0.0.1:9876/api/replay/control ^
+  -H "Content-Type: application/json" ^
+  -d "{\"action\":\"speed\",\"multiplier\":10}"
 ```
 
-全エンドポイントは [開発者仕様書 (GitHub)](https://github.com/flowsurface-rs/flowsurface/blob/main/docs/spec/replay_header.md#11-http-制御-api) を参照。
+## REPLAY 中の注文
+
+REPLAY では実口座には送られず、**仮想注文**として処理されます。
+
+特徴:
+
+- `venue="replay"` の注文として live 注文と分離される
+- 注文履歴は `tachibana_orders_replay.jsonl` に分かれて記録される
+- 買付余力は実口座ではなく、REPLAY ポートフォリオから計算される
+
+注意:
+
+- REPLAY 注文一覧では **取消 / 訂正はできません**
+- live の立花注文 API と同じ扱いにはならないため、検証用と割り切るのが基本です
+
+## live との違い
+
+| 項目 | live | replay |
+|---|---|---|
+| 起動 | `--mode live` | `--mode replay` |
+| 目的 | 監視・実運用 | 検証・練習 |
+| 注文 | 実口座 | 仮想 |
+| 買付余力 | 実データ | 仮想ポートフォリオ |
+| データ供給 | ストリーム購読 | 明示ロード |
+
+## どう使うと強いか
+
+### 裁量の振り返り
+
+- 再生対象を 1 銘柄に絞る
+- Kline と Time & Sales を並べる
+- 必要に応じて仮想注文を入れる
+
+### パターンの反復練習
+
+- 同じ条件の銘柄を複数ロードする
+- 比較よりも「1 銘柄を何回も回す」構成にすると判断癖が見えやすい
+
+### 外部スクリプト連携
+
+- `/api/replay/load`
+- `/api/replay/control`
+- `/api/replay/portfolio`
+- `/api/replay/order`
+
+この 4 本を中心にすれば、GUI を触らずに検証フローを回しやすいです。
