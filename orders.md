@@ -5,7 +5,7 @@
 > 注文機能は立花証券のセッションが必要。接続方法は [設定・カスタマイズ](settings.md#立花証券-の接続) を参照。
 
 > ⚠️ **本ページは Phase O3 完了後の完成形 UI を記述しています**。実装フェーズと実利用可能機能は下表を参照してください。
-> 設計計画は [docs/plan/✅order/](../plan/✅order/) を参照。
+> 設計計画は [docs/✅order/](../plan/✅order/) を参照。
 
 ## 機能対応フェーズ
 
@@ -19,7 +19,7 @@
 | 信用取引（制度・一般、新規・返済） | O3 | 未実装 |
 | 逆指値・期日指定 | O3 | 未実装 |
 | 余力情報パネル | O3 | 未実装 |
-| **REPLAY モード仮想注文** | nautilus N1 | [docs/plan/nautilus_trader/](../plan/nautilus_trader/) で実装。立花注文計画完了後の次バージョン |
+| **REPLAY モード仮想注文** | nautilus N1 | [docs/✅nautilus_trader/](../plan/✅nautilus_trader/) で実装。立花注文計画完了後の次バージョン |
 | NISA 枠管理 UI | O4+ | 未計画 |
 
 ---
@@ -72,7 +72,7 @@
 | **数量** | 注文株数。売り時は [全数量] ボタンで保有株数をセット |
 | **価格** | 成行（`*`）または指値（数値）。▲▼ ボタンで呼値単位ステップ |
 | **期日** | 当日 / 日付指定（10営業日以内） |
-| ~~**発注パスワード**~~ | フォーム内には持たない。**初回発注時に別 modal で取得**し、以降は同一プロセス内のメモリで保持（永続化なし）。詳細は [docs/plan/✅order/architecture.md §5](../plan/✅order/architecture.md#5-第二暗証番号の取扱い) |
+| ~~**発注パスワード**~~ | フォーム内には持たない。**初回発注時に別 modal で取得**し、以降は同一プロセス内のメモリで保持（永続化なし）。詳細は [docs/✅order/architecture.md §5](../plan/✅order/architecture.md#5-第二暗証番号の取扱い) |
 
 ### 発注手順
 
@@ -92,7 +92,7 @@
 
 ### REPLAY モード中の動作
 
-> ⚠️ **次バージョン実装予定**: REPLAY モード仮想注文は **nautilus_trader 統合 Phase N1** ([docs/plan/nautilus_trader/](../plan/nautilus_trader/)) で実装されます。立花注文計画 ([docs/plan/✅order/](../plan/✅order/)) 完了後の次バージョンアップで利用可能になる予定です。以下は完成形 UX の参考記述です。
+> ⚠️ **次バージョン実装予定**: REPLAY モード仮想注文は **nautilus_trader 統合 Phase N1** ([docs/✅nautilus_trader/](../plan/✅nautilus_trader/)) で実装されます。立花注文計画 ([docs/✅order/](../plan/✅order/)) 完了後の次バージョンアップで利用可能になる予定です。以下は完成形 UX の参考記述です。
 
 REPLAY モード中は仮想注文モードになる予定:
 
