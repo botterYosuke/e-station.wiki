@@ -8,8 +8,6 @@ title: e-station Wiki
   <img src="assets/hero.avif" alt="e-station hero" width="100%" />
 </p>
 
-![e-station hero](assets/screenshot.png)
-
 **e-station** は、[Flowsurface](https://flowsurface.com/) のマイクロストラクチャ分析体験を土台に、**日本株（立花証券 e支店）** と **NautilusTrader ベースの REPLAY / 仮想売買** を統合したデスクトップ型トレーディングワークステーションです。
 
 GitHub の README だけでは拾いにくい「何ができるか」「どのモードで何が違うか」「どこから触り始めるべきか」を、この Wiki で整理しています。
@@ -44,24 +42,53 @@ e-station は現在、**起動時にモードを固定**して使います。
 
 > 旧ドキュメントにあった「LIVE / REPLAY を画面上で即時トグルする」説明は、現行実装とはズレます。現在は **CLI の `--mode` 指定が前提**です。
 
-## 代表的な画面
+## 画面の印象
+
+<p align="center">
+  <img src="assets/screenshot.png" alt="e-station multi-pane workspace" width="100%" />
+</p>
+
+e-station の見せ場は、1 枚のチャートではなく **複数の観測面を同時に並べること** にあります。  
+ローソク足、ヒートマップ、フットプリント、DOM、歩み値を別々のアプリで切り替えるのではなく、ひとつの作業面に固定できるのが強みです。
+
+## 代表 UI
+
+<p align="center">
+  <img src="assets/flowsurface-panes.png" alt="multi-pane layouts" width="100%" />
+</p>
 
 ![Heatmap view](assets/heatmap.png)
 
 Flowsurface 由来の強みは、単なるローソク足表示ではなく、**板の厚み・約定の偏り・価格帯ごとの反応**を 1 画面の中で読めることです。  
 そのうえで e-station は、国内株や REPLAY にも同じ「観測の型」を持ち込もうとしています。
 
+## 何が他と違うのか
+
+<p align="center">
+  <img src="assets/flowsurface-og.png" alt="flowsurface style overview" width="100%" />
+</p>
+
+ブローカー系ツールが強いのは、注文導線、ランキング、ニュース、銘柄監視です。  
+一方 e-station が伸ばしているのは、**板と約定を読むための視覚化**、**レイアウト資産化**、**REPLAY との往復**です。
+
+## 追加で読んでほしいページ
+
+- [Modes & Venues](modes-and-venues.md)  
+  live / replay の違いと、どの市場で何が使えるかを 1 枚で把握できます。
+
 ## 何から読めばいい？
 
 1. [Getting Started](getting-started.md)  
    起動方法、`live / replay` の違い、最初の 10 分で触るべき操作。
-2. [Charts](charts.md)  
+2. [Modes & Venues](modes-and-venues.md)  
+   live / replay、国内株 / 暗号資産、Depth / Replay / 注文の対応範囲。
+3. [Charts](charts.md)  
    Heatmap / Kline / Footprint / DOM / Time & Sales / Comparison の見どころ。
-3. [Replay](replay.md)  
+4. [Replay](replay.md)  
    REPLAY モードの起動、`/api/replay/load`、速度制御、仮想注文。
-4. [Orders](orders.md)  
+5. [Orders](orders.md)  
    立花証券の live 注文と、REPLAY 注文一覧 / 仮想買付余力の違い。
-5. [Settings](settings.md)  
+6. [Settings](settings.md)  
    レイアウト、テーマ、データ保存先、HTTP API、接続まわり。
 
 ## 参照元と謝辞

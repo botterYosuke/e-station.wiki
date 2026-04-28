@@ -19,6 +19,10 @@ e-station の設定は、見た目だけでなく **作業面の保存** と **�
 
 e-station は、**レイアウト資産を作って使い回す** ことで真価が出ます。
 
+<p align="center">
+  <img src="assets/flowsurface-panes.png" alt="layout example" width="100%" />
+</p>
+
 おすすめの分け方:
 
 - 国内株 live 用
@@ -31,6 +35,10 @@ e-station は、**レイアウト資産を作って使い回す** ことで真�
 ## テーマと視認性
 
 Flowsurface 系 UI を土台にしているため、暗色ベースの観測面と相性が良いですが、e-station 側では以下を調整できます。
+
+<p align="center">
+  <img src="assets/flowsurface-customizability.png" alt="customizability and themes" width="100%" />
+</p>
 
 - テーマ切替
 - 独自テーマ編集

@@ -48,6 +48,10 @@ Flowsurface 系の核になるビューです。
 
 ## Footprint Chart
 
+<p align="center">
+  <img src="assets/flowsurface-footprint.png" alt="footprint chart" width="100%" />
+</p>
+
 - 1 本のバーの中を、価格帯ごとの売買内訳で見るペイン
 - 「上がった / 下がった」だけでなく、**どこで誰が強かったか** を把握しやすい
 
@@ -60,6 +64,10 @@ Kline が「結果」、Heatmap が「板の準備」、Footprint は「約定�
 
 ## Time & Sales
 
+<p align="center">
+  <img src="assets/flowsurface-trades-tape.png" alt="time and sales" width="100%" />
+</p>
+
 - 約定を流し見するためのリストビュー
 - 連続約定、大口、買い売りの偏り、テンポの変化がわかりやすい
 
@@ -69,6 +77,10 @@ Kline が「結果」、Heatmap が「板の準備」、Footprint は「約定�
 - replay で相場のリズムを体感する
 
 ## DOM / Ladder
+
+<p align="center">
+  <img src="assets/flowsurface-dom.png" alt="dom ladder" width="100%" />
+</p>
 
 - 現在の板を価格ごとに積み上げて見るビュー
 - 発注や短期判断に近い位置の情報を扱う
@@ -81,6 +93,10 @@ Kline が「結果」、Heatmap が「板の準備」、Footprint は「約定�
 Heatmap が「履歴つきの板」、DOM/Ladder が「いまこの瞬間の板」と考えると整理しやすいです。
 
 ## Comparison Chart
+
+<p align="center">
+  <img src="assets/flowsurface-screener.png" alt="comparison and screener" width="100%" />
+</p>
 
 - 複数銘柄を変化率ベースで正規化して比較するペイン
 - 単体チャートではなく、**どれが相対的に強いか / 弱いか** を見る用途に向く

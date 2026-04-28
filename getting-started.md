@@ -36,6 +36,10 @@ cargo run -- --mode replay
 | **ポップアウトウィンドウ** | 個別ペインを別モニタへ切り出す |
 | **各ペインのヘッダ** | 銘柄、時間足、リンクグループ、個別設定 |
 
+<p align="center">
+  <img src="assets/flowsurface-panes.png" alt="multi-pane starter layout" width="100%" />
+</p>
+
 ## 最初の 10 分
 
 ### 1. live で観測面を作る
@@ -107,6 +111,10 @@ cargo run -- --mode replay
 - 中央左: `Heatmap Chart`
 - 中央右上: `Footprint Chart`
 - 中央右下: `Time & Sales`
+
+<p align="center">
+  <img src="assets/flowsurface-footprint.png" alt="footprint example" width="100%" />
+</p>
 
 ### replay 検証
 
