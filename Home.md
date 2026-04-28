@@ -1,7 +1,3 @@
----
-title: e-station Wiki
----
-
 # e-station Wiki
 
 <p align="center">
