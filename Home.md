@@ -82,7 +82,9 @@ Flowsurface 由来の強みは、単なるローソク足表示ではなく、**
    Heatmap / Kline / Footprint / DOM / Time & Sales / Comparison の見どころ。
 4. [Replay](replay.md)  
    REPLAY モードの起動、`/api/replay/load`、速度制御、仮想注文。
-5. [Orders](orders.md)  
+5. [バックテスト](backtest.md)  
+   headless 版と Rust UI 版の 2 通りの実行方法、パラメータの変え方、現時点の制約。
+6. [Orders](orders.md)  
    立花証券の live 注文と、REPLAY 注文一覧 / 仮想買付余力の違い。
 6. [Settings](settings.md)  
    レイアウト、テーマ、データ保存先、HTTP API、接続まわり。
