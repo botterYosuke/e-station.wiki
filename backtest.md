@@ -158,26 +158,25 @@ cargo run -- --mode replay
 
 ### 戦略ファイルを指定する
 
-1. UI 左側の ReplayControl pane にある **「Strategy ファイルを選ぶ」** ボタンをクリック
-2. OS のファイルダイアログで `.py` ファイルを選択
-3. **「ロード」** を実行（`POST /api/replay/load`）
+データロードと戦略起動は **2 ステップ**です。
 
-パラメータを渡したい場合は、HTTP body の `strategy_init_kwargs` に JSON で指定します。
+**ステップ 1: データだけロード**（`POST /api/replay/load`）
 
-```json
-{
-  "instrument_id": "7203.TSE",
-  "start_date": "2024-01-01",
-  "end_date": "2024-12-31",
-  "granularity": "Daily",
-  "strategy_init_kwargs": {
-    "instrument_id": "7203.TSE",
-    "short": 5,
-    "long": 20,
-    "lot_size": 100
-  }
-}
+```bash
+curl -X POST http://127.0.0.1:9876/api/replay/load ^
+  -H "Content-Type: application/json" ^
+  -d "{\"instrument_id\":\"7203.TSE\",\"start_date\":\"2024-01-01\",\"end_date\":\"2024-12-31\",\"granularity\":\"Daily\"}"
 ```
+
+**ステップ 2: 戦略を指定してバックテスト開始**（`POST /api/replay/start`）
+
+```bash
+curl -X POST http://127.0.0.1:9876/api/replay/start ^
+  -H "Content-Type: application/json" ^
+  -d "{\"instrument_id\":\"7203.TSE\",\"start_date\":\"2024-01-01\",\"end_date\":\"2024-12-31\",\"granularity\":\"Daily\",\"strategy_id\":\"user-defined\",\"initial_cash\":\"1000000\",\"strategy_file\":\"examples/strategies/sma_cross.py\",\"strategy_init_kwargs\":{\"instrument_id\":\"7203.TSE\",\"short\":5,\"long\":20,\"lot_size\":100}}"
+```
+
+> **注意**: `strategy_file` は `/api/replay/start` に渡します。`/api/replay/load` はデータ件数確認のみで戦略を受け付けません。
 
 ### スクリプトから一括実行する場合
 

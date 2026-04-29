@@ -8,6 +8,7 @@ e-station の REPLAY は、単なるチャート再生ではなく、**NautilusT
 - データは画面操作ではなく **`/api/replay/load`** から投入する
 - 読み込み後、Candle / Time & Sales / REPLAY 注文一覧 / REPLAY 買付余力が自動生成される
 - 速度は `ReplayControl` ペインまたは **`/api/replay/control`** で切り替える
+- **自分で書いた戦略**を `strategy_file` で渡せる（省略時は組み込み `BuyAndHold`）
 
 ## 起動
 
@@ -30,6 +31,50 @@ curl -X POST http://127.0.0.1:9876/api/replay/load ^
 - REPLAY API はローカル HTTP サーバー `127.0.0.1:9876` で受ける
 - 同時に扱える銘柄数には上限がある
 - 読み込み成功時、UI 側で REPLAY 用ペイン生成が走る
+
+## ユーザー戦略を使う
+
+データロードと戦略起動は **2 ステップ**で行います。
+
+```bash
+# 1. データだけ読み込む
+curl -X POST http://127.0.0.1:9876/api/replay/load ^
+  -H "Content-Type: application/json" ^
+  -d "{\"instrument_id\":\"7203.TSE\",\"start_date\":\"2024-01-01\",\"end_date\":\"2024-03-31\",\"granularity\":\"Minute\"}"
+
+# 2. 戦略を指定してバックテスト開始
+curl -X POST http://127.0.0.1:9876/api/replay/start ^
+  -H "Content-Type: application/json" ^
+  -d "{\"instrument_id\":\"7203.TSE\",\"start_date\":\"2024-01-01\",\"end_date\":\"2024-03-31\",\"granularity\":\"Minute\",\"strategy_id\":\"user-defined\",\"initial_cash\":\"1000000\",\"strategy_file\":\"examples/strategies/sma_cross.py\",\"strategy_init_kwargs\":{\"short\":5,\"long\":20,\"lot_size\":100}}"
+```
+
+> **注意**: `strategy_file` は `/api/replay/load` ではなく `/api/replay/start` に渡します。
+> `/api/replay/load` はデータの件数確認のみを行い、戦略は受け付けません。
+
+### 戦略ファイルの書き方
+
+`nautilus_trader.trading.strategy.Strategy` を継承したクラスを **1 つだけ** 定義した `.py` ファイルを用意します。
+
+```python
+from nautilus_trader.trading.strategy import Strategy
+
+class MyStrategy(Strategy):
+    def on_bar(self, bar):
+        ...
+```
+
+- `__init__` の引数は `strategy_init_kwargs` JSON で渡せます
+- サンプルは [`examples/strategies/`](../../examples/strategies/) にあります（`buy_and_hold.py` / `sma_cross.py`）
+
+### live/replay 互換のために気をつけること
+
+- `on_trade_tick` / `on_bar` を中心に書く
+- `on_order_book_*` / `on_quote_tick` は **replay では動かない**（ロード時に警告が出ます）
+- `tick.aggressor_side` を意思決定に使わない（live と replay で精度が違います）
+
+### ⚠️ 自己責任
+
+戦略コードは立花証券の認証情報と同じプロセスで動きます。バグによる誤発注・損失はユーザーの責任です。`TACHIBANA_ALLOW_PROD=1` を設定しない限り本番には飛びません。
 
 ## 何が自動で出るか
 
