@@ -15,7 +15,7 @@
 | **本番 URL への発注** | `TACHIBANA_ALLOW_PROD=1`（未設定なら HTTP 送信は遮断される） |
 | **`/api/order/submit` を有効化** | `FLOWSURFACE_ORDER_GUARD_ENABLED=1`（未設定なら 503 になる） |
 | **replay** | `S:/j-quants/` 配下に J-Quants 月次 CSV.gz（`JQUANTS_DIR` で上書き可） |
-| **replay スクリプト経由** | `REPLAY_INSTRUMENT_ID` / `REPLAY_START_DATE` / `REPLAY_END_DATE` |
+| **replay スクリプト経由** | `bash scripts/run-replay-debug.sh <strategy.py> <instrument_id> <start_date> <end_date>` |
 
 `.env` のひな形は [.env.example](../../.env.example) を参照してください。release ビルドでは安全装置として `DEV_TACHIBANA_*` の自動ログイン fast path は **無効**です。
 

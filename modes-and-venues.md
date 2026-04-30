@@ -75,8 +75,8 @@ replay は、**検証する / 反復する / 見直す** に寄ったモード�
 
 ## 関連ページ
 
-- [Getting Started](getting-started.md)
-- [Charts](charts.md)
-- [Replay](replay.md)
-- [Orders](orders.md)
-- [Settings](settings.md)
+- [Getting Started](https://github.com/botterYosuke/e-station/wiki/getting-started)
+- [Charts](https://github.com/botterYosuke/e-station/wiki/charts)
+- [Replay](https://github.com/botterYosuke/e-station/wiki/replay)
+- [Orders](https://github.com/botterYosuke/e-station/wiki/orders)
+- [Settings](https://github.com/botterYosuke/e-station/wiki/settings)

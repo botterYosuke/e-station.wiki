@@ -60,8 +60,7 @@ class MyStrategy(Strategy):
 
 | ファイル | 内容 |
 |---|---|
-| [`examples/strategies/buy_and_hold.py`](../../examples/strategies/buy_and_hold.py) | 最初の Bar で 1 lot 買い → ホールド |
-| [`examples/strategies/sma_cross.py`](../../examples/strategies/sma_cross.py) | SMA(short) × SMA(long) クロスで成行エントリー / クローズ |
+| [`docs/example/buy_and_hold.py`](../../example/buy_and_hold.py) | 最初の Bar で 1 lot 買い → ホールド |
 
 ロード単体の動作確認:
 
@@ -69,12 +68,12 @@ class MyStrategy(Strategy):
 uv run python -c "
 from pathlib import Path
 from engine.nautilus.strategy_loader import load_strategy_from_file
-s = load_strategy_from_file(Path('examples/strategies/sma_cross.py'), {'instrument_id': '1301.TSE'})
+s = load_strategy_from_file(Path('docs/example/buy_and_hold.py'), {'instrument_id': '1301.TSE'})
 print(type(s).__name__)
 "
 ```
 
-`SmaCrossStrategy` と表示されれば OK です。
+`BuyAndHoldStrategy` と表示されれば OK です。
 
 ---
 
@@ -125,8 +124,8 @@ from pathlib import Path
 from engine.nautilus.strategy_loader import load_strategy_from_file
 
 strategy = load_strategy_from_file(
-    Path("examples/strategies/sma_cross.py"),
-    {"instrument_id": "7203.TSE", "short": 5, "long": 20},
+    Path("docs/example/buy_and_hold.py"),
+    {"instrument_id": "7203.TSE", "lot_size": 100},
 )
 ```
 
@@ -173,7 +172,7 @@ curl -X POST http://127.0.0.1:9876/api/replay/load ^
 ```bash
 curl -X POST http://127.0.0.1:9876/api/replay/start ^
   -H "Content-Type: application/json" ^
-  -d "{\"instrument_id\":\"7203.TSE\",\"start_date\":\"2024-01-01\",\"end_date\":\"2024-12-31\",\"granularity\":\"Daily\",\"strategy_id\":\"user-defined\",\"initial_cash\":\"1000000\",\"strategy_file\":\"examples/strategies/sma_cross.py\",\"strategy_init_kwargs\":{\"instrument_id\":\"7203.TSE\",\"short\":5,\"long\":20,\"lot_size\":100}}"
+  -d "{\"instrument_id\":\"7203.TSE\",\"start_date\":\"2024-01-01\",\"end_date\":\"2024-12-31\",\"granularity\":\"Daily\",\"strategy_id\":\"user-defined\",\"initial_cash\":\"1000000\",\"strategy_file\":\"docs/example/buy_and_hold.py\",\"strategy_init_kwargs\":{\"instrument_id\":\"7203.TSE\",\"lot_size\":100}}"
 ```
 
 > **注意**: `strategy_file` は `/api/replay/start` に渡します。`/api/replay/load` はデータ件数確認のみで戦略を受け付けません。

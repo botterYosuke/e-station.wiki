@@ -49,7 +49,7 @@ curl -X POST http://127.0.0.1:9876/api/replay/load ^
 # 2. 戦略を指定してバックテスト開始
 curl -X POST http://127.0.0.1:9876/api/replay/start ^
   -H "Content-Type: application/json" ^
-  -d "{\"instrument_id\":\"7203.TSE\",\"start_date\":\"2024-01-01\",\"end_date\":\"2024-03-31\",\"granularity\":\"Minute\",\"strategy_id\":\"user-defined\",\"initial_cash\":\"1000000\",\"strategy_file\":\"examples/strategies/sma_cross.py\",\"strategy_init_kwargs\":{\"short\":5,\"long\":20,\"lot_size\":100}}"
+  -d "{\"instrument_id\":\"7203.TSE\",\"start_date\":\"2024-01-01\",\"end_date\":\"2024-03-31\",\"granularity\":\"Minute\",\"strategy_id\":\"user-defined\",\"initial_cash\":\"1000000\",\"strategy_file\":\"docs/example/buy_and_hold.py\",\"strategy_init_kwargs\":{\"lot_size\":100}}"
 ```
 
 > **注意**: `strategy_file` は `/api/replay/load` ではなく `/api/replay/start` に渡します。
@@ -68,7 +68,7 @@ class MyStrategy(Strategy):
 ```
 
 - `__init__` の引数は `strategy_init_kwargs` JSON で渡せます
-- サンプルは [`examples/strategies/`](../../examples/strategies/) にあります（`buy_and_hold.py` / `sma_cross.py`）
+- サンプルは [`docs/example/`](../../example/) にあります（`buy_and_hold.py`）
 
 ### live/replay 互換のために気をつけること
 
