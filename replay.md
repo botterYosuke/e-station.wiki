@@ -8,7 +8,11 @@ e-station の REPLAY は、単なるチャート再生ではなく、**NautilusT
 - データは画面操作ではなく **`/api/replay/load`** から投入する
 - 読み込み後、Candle / Time & Sales / REPLAY 注文一覧 / REPLAY 買付余力が自動生成される
 - 速度は `ReplayControl` ペインまたは **`/api/replay/control`** で切り替える
-- **自分で書いた戦略**を `strategy_file` で渡せる（省略時は組み込み `BuyAndHold`）
+- **戦略ファイル `strategy_file` は `/api/replay/start` の必須パラメータ**（省略・空文字は 400）
+- 同時に扱える銘柄は **最大 4 件**（`MAX_REPLAY_INSTRUMENTS = 4`）
+- `/api/replay/control` は現状 **`action="speed"` のみ**サポート（pause / resume は未実装）
+- `ReplayControl` ペインは現時点で **永続化されない**（再起動すると消える）
+- replay モードは `saved-state.json` を **読みも書きもしない**（live のレイアウトを汚さない）
 
 ## 起動
 
@@ -29,7 +33,7 @@ curl -X POST http://127.0.0.1:9876/api/replay/load ^
 ポイント:
 
 - REPLAY API はローカル HTTP サーバー `127.0.0.1:9876` で受ける
-- 同時に扱える銘柄数には上限がある
+- 同時に扱える銘柄は **最大 4 件**まで
 - 読み込み成功時、UI 側で REPLAY 用ペイン生成が走る
 
 ## ユーザー戦略を使う
@@ -90,6 +94,8 @@ class MyStrategy(Strategy):
 ### UI から
 
 - `ReplayControl` ペインで `1x / 10x / 100x` を選ぶ
+- 同ペインの「Strategy ファイルを選ぶ」ボタンから `.py` を指定して `start` できる
+- `ReplayControl` ペインは現状 `saved-state.json` に保存されないため、再起動後はもう一度配置する必要がある
 
 ### HTTP API から
 
@@ -98,6 +104,8 @@ curl -X POST http://127.0.0.1:9876/api/replay/control ^
   -H "Content-Type: application/json" ^
   -d "{\"action\":\"speed\",\"multiplier\":10}"
 ```
+
+> N1 スコープでは `/api/replay/control` は **`action="speed"` のみ**サポートしています。`pause` / `resume` などを送ると 400 で拒否されます。
 
 ## REPLAY 中の注文
 

@@ -8,6 +8,12 @@
 
 GitHub の README だけでは拾いにくい「何ができるか」「どのモードで何が違うか」「どこから触り始めるべきか」を、この Wiki で整理しています。
 
+> **このリポジトリのドキュメントは 2 系統に分かれています。**
+> - **公開 MkDocs サイト** ([docs/](https://botteryosuke.github.io/e-station)): 開発者向けの設計仕様・アーキテクチャ
+> - **この Wiki** ([docs/wiki/](https://github.com/botterYosuke/e-station/wiki)): エンドユーザー向けの操作・運用マニュアル
+>
+> 「使い方を知りたい」ならこの Wiki、「実装の中身を知りたい」なら MkDocs サイトを参照してください。
+
 ## このアプリの芯
 
 - **見る**: ローソク足だけでなく、Heatmap / DOM / Footprint / Time & Sales まで同じ画面で扱える
@@ -69,25 +75,27 @@ Flowsurface 由来の強みは、単なるローソク足表示ではなく、**
 
 ## 追加で読んでほしいページ
 
-- [Modes & Venues](modes-and-venues.md)  
+- [Modes & Venues](https://github.com/botterYosuke/e-station/wiki/modes-and-venues)  
   live / replay の違いと、どの市場で何が使えるかを 1 枚で把握できます。
 
 ## 何から読めばいい？
 
-1. [Getting Started](getting-started.md)  
+1. [Getting Started](https://github.com/botterYosuke/e-station/wiki/getting-started)  
    起動方法、`live / replay` の違い、最初の 10 分で触るべき操作。
-2. [Modes & Venues](modes-and-venues.md)  
+2. [Modes & Venues](https://github.com/botterYosuke/e-station/wiki/modes-and-venues)  
    live / replay、国内株 / 暗号資産、Depth / Replay / 注文の対応範囲。
-3. [Charts](charts.md)  
+3. [Charts](https://github.com/botterYosuke/e-station/wiki/charts)  
    Heatmap / Kline / Footprint / DOM / Time & Sales / Comparison の見どころ。
-4. [Replay](replay.md)  
+4. [Replay](https://github.com/botterYosuke/e-station/wiki/replay)  
    REPLAY モードの起動、`/api/replay/load`、速度制御、仮想注文。
-5. [バックテスト](backtest.md)  
+5. [バックテスト](https://github.com/botterYosuke/e-station/wiki/backtest)  
    headless 版と Rust UI 版の 2 通りの実行方法、パラメータの変え方、現時点の制約。
-6. [Orders](orders.md)  
+6. [Orders](https://github.com/botterYosuke/e-station/wiki/orders)  
    立花証券の live 注文と、REPLAY 注文一覧 / 仮想買付余力の違い。
-6. [Settings](settings.md)  
+6. [Settings](https://github.com/botterYosuke/e-station/wiki/settings)  
    レイアウト、テーマ、データ保存先、HTTP API、接続まわり。
+7. [Troubleshooting](https://github.com/botterYosuke/e-station/wiki/troubleshooting)  
+   起動できない / 注文が 503 / replay の挙動が変などを逆引きで解決する。
 
 ## 参照元と謝辞
 

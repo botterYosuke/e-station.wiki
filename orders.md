@@ -11,6 +11,29 @@ e-station の注文まわりは、**live** と **replay** で役割がはっき�
 
 同じ「注文 UI」に見えても、裏側の扱いは別物です。
 
+## HTTP 注文 API
+
+live 注文は UI 経由のほか、ローカル HTTP API からも操作できます。
+
+| エンドポイント | 用途 |
+|---|---|
+| `POST /api/order/submit` | 新規発注 |
+| `POST /api/order/modify` | 訂正 |
+| `POST /api/order/cancel` | 個別取消 |
+| `POST /api/order/cancel-all` | 全取消 |
+| `GET  /api/order/list` | 注文一覧取得 |
+
+> **`/api/order/submit` は既定で 503 を返します。** 本気で発注を有効化するときだけ `FLOWSURFACE_ORDER_GUARD_ENABLED=1` を設定して起動してください。誤操作防止のための明示的な opt-in です。
+
+### よく出るエラーコード
+
+| HTTP | コード | 状況 |
+|---|---|---|
+| 409 | `MARKET_CLOSED` | 立会時間外 |
+| 429 | `RATE_LIMITED` | 単位時間あたりの発注上限超過 |
+| 503 | `ORDER_GUARD_NOT_CONFIGURED` | `FLOWSURFACE_ORDER_GUARD_ENABLED=1` 未設定 |
+| 503 | `REPLAY_MODE_ACTIVE` | `--mode replay` 起動中に live 発注 API を叩いた |
+
 ## live 注文
 
 live モードでは、立花証券向けの注文系パネルを使います。

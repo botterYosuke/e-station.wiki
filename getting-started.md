@@ -5,6 +5,20 @@
 このページは、**最短で e-station の操作感をつかむための入口**です。  
 先に 1 点だけ押さえると、e-station は現在 **起動時に `live` か `replay` を選ぶ設計**です。
 
+## 導入前チェックリスト
+
+| 用途 | 必要なもの |
+|---|---|
+| **すべての起動** | `--mode live` または `--mode replay` のいずれかを必ず指定（省略すると即終了） |
+| **外部エンジンに attach** | `FLOWSURFACE_ENGINE_TOKEN` を Python 側 `--token` と一致させる |
+| **立花証券 dev 自動ログイン**（debug ビルドのみ） | `.env` に `DEV_TACHIBANA_USER_ID` / `DEV_TACHIBANA_PASSWORD` / `DEV_TACHIBANA_DEMO=true` |
+| **本番 URL への発注** | `TACHIBANA_ALLOW_PROD=1`（未設定なら HTTP 送信は遮断される） |
+| **`/api/order/submit` を有効化** | `FLOWSURFACE_ORDER_GUARD_ENABLED=1`（未設定なら 503 になる） |
+| **replay** | `S:/j-quants/` 配下に J-Quants 月次 CSV.gz（`JQUANTS_DIR` で上書き可） |
+| **replay スクリプト経由** | `REPLAY_INSTRUMENT_ID` / `REPLAY_START_DATE` / `REPLAY_END_DATE` |
+
+`.env` のひな形は [.env.example](../../.env.example) を参照してください。release ビルドでは安全装置として `DEV_TACHIBANA_*` の自動ログイン fast path は **無効**です。
+
 ## 起動パターン
 
 ### live モード
