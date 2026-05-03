@@ -19,7 +19,7 @@ GitHub の README だけでは拾いにくい「何ができるか」「どの�
 - **見る**: ローソク足だけでなく、Heatmap / DOM / Footprint / Time & Sales まで同じ画面で扱える
 - **切り替える**: マルチペインとリンクグループで、複数銘柄・複数視点を素早く往復できる
 - **試す**: REPLAY モードでは過去データの再生と仮想注文を同じ UI で回せる
-- **つなぐ**: Rust UI と Python エンジンが分離されており、HTTP API から自動化もしやすい
+- **つなぐ**: Rust UI と Python エンジンが分離されており、Python helper（`ReplaySession` / `LiveSession`）から自動化もしやすい
 
 ## e-station の立ち位置
 
@@ -40,7 +40,7 @@ e-station は現在、**起動時にモードを固定**して使います。
 | モード | 目的 | 主な特徴 |
 |---|---|---|
 | **`--mode live`** | リアルタイム監視・立花証券での実運用 | 取引所 / 立花証券のストリームを購読。Depth 系ペインが使える |
-| **`--mode replay`** | 過去データ再生・検証・仮想売買 | `/api/replay/load` でデータ投入。REPLAY 用の注文一覧・買付余力ペインが自動生成される |
+| **`--mode replay`** | 過去データ再生・検証・仮想売買 | GUI の `File > Replay を開始...` フォーム、または `python -m engine.replay_session run ...` でデータ投入。REPLAY 用の注文一覧・買付余力ペインが自動生成される |
 
 > 旧ドキュメントにあった「LIVE / REPLAY を画面上で即時トグルする」説明は、現行実装とはズレます。現在は **CLI の `--mode` 指定が前提**です。
 
@@ -87,13 +87,13 @@ Flowsurface 由来の強みは、単なるローソク足表示ではなく、**
 3. [Charts](https://github.com/botterYosuke/e-station/wiki/charts)  
    Heatmap / Kline / Footprint / DOM / Time & Sales / Comparison の見どころ。
 4. [Replay](https://github.com/botterYosuke/e-station/wiki/replay)  
-   REPLAY モードの起動、`/api/replay/load`、速度制御、仮想注文。
+   REPLAY モードの起動、データ投入、速度制御、仮想注文。
 5. [バックテスト](https://github.com/botterYosuke/e-station/wiki/backtest)  
    headless 版と Rust UI 版の 2 通りの実行方法、パラメータの変え方、現時点の制約。
 6. [Orders](https://github.com/botterYosuke/e-station/wiki/orders)  
    立花証券の live 注文と、REPLAY 注文一覧 / 仮想買付余力の違い。
 6. [Settings](https://github.com/botterYosuke/e-station/wiki/settings)  
-   レイアウト、テーマ、データ保存先、HTTP API、接続まわり。
+   レイアウト、テーマ、データ保存先、外部連携、接続まわり。
 7. [Troubleshooting](https://github.com/botterYosuke/e-station/wiki/troubleshooting)  
    起動できない / 注文が 503 / replay の挙動が変などを逆引きで解決する。
 

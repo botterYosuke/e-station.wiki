@@ -5,8 +5,11 @@ e-station の REPLAY モードを使うと、J-Quants の過去データで **�
 
 | 経路 | 呼び方 | 向いている場面 |
 |---|---|---|
-| `start_backtest_replay()` | **headless 版** | 数値結果だけ欲しい、CI に組み込みたい |
-| Rust UI + `POST /api/replay/load` | **UI 版** | チャートで戦略の動きを目視したい |
+| `python -m engine.replay_session run --mode inprocess` | **headless 版** | 数値結果だけ欲しい、CI に組み込みたい（GUI なし） |
+| `python -m engine.replay_session run` | **Python helper 版** | スクリプトから駆動。GUI 起動済みなら attach してチャートも同時に動く |
+| GUI `File > Replay を開始...` フォーム | **UI 版** | チャートで戦略の動きを目視したい（フォーム入力で完結） |
+
+> Phase 8 でローカル HTTP API（ポート 9876）は完全廃止されました。`POST /api/replay/...` 経由のフローは使えません。
 
 ---
 
@@ -14,7 +17,7 @@ e-station の REPLAY モードを使うと、J-Quants の過去データで **�
 
 ### 最小の例
 
-`examples/strategies/buy_and_hold.py` をコピーして出発点にするのが最も簡単です。
+`docs/example/buy_and_hold.py` をコピーして出発点にするのが最も簡単です。
 
 ```python
 from nautilus_trader.config import StrategyConfig
@@ -80,42 +83,31 @@ print(type(s).__name__)
 ## headless 版（Python 単体）
 
 UI を起動せず Python だけでバックテストを完結させます。  
-同一入力に対して結果がビット一致することが保証されています（決定論性）。
+`--mode inprocess` を指定すると GUI が無い状態でも engine を直接起動します。
 
 ### 実行例
 
 ```bash
-uv run python docs/example/run_buy_and_hold_backtest.py
-```
-
-### 出力例
-
-```
-=== BuyAndHold backtest: 7203.TSE 2024-01-01..2024-12-31 granularity=Daily ===
-[EVENT] EngineStarted {'strategy_id': 'buy-and-hold', ...}
-[EVENT] ReplayDataLoaded {'bars_loaded': 245, ...}
-[EVENT] EngineStopped {'final_equity': '736500', ...}
-
-=== RESULT ===
-  elapsed       : 5.03 sec
-  bars_loaded   : 245
-  initial_cash  : 1,000,000 JPY
-  final_equity  : 736,500 JPY
-  PnL           : -263,500 JPY (-26.35%)
-  fills         : 1 件 @ ['3015.0']
+uv run python -m engine.replay_session run \
+    --strategy docs/example/buy_and_hold.py \
+    --instrument 7203.TSE \
+    --start 2024-01-01 \
+    --end 2024-12-31 \
+    --granularity Daily \
+    --initial-cash 1000000 \
+    --mode inprocess
 ```
 
 ### パラメータの変え方
 
-`docs/example/run_buy_and_hold_backtest.py` の冒頭を編集します。
+CLI 引数で直接指定します。
 
-```python
-INSTRUMENT_ID = "7203.TSE"   # "1301.TSE" など（5桁銘柄コードの末尾0を除いた4桁.TSE）
-GRANULARITY   = "Daily"      # "Daily" | "Minute" | "Trade"
-START_DATE    = "2024-01-01"
-END_DATE      = "2024-12-31"
-INITIAL_CASH  = 1_000_000    # 円建て
-```
+| 引数 | 説明 | 例 |
+|---|---|---|
+| `--instrument` | 銘柄 ID（5桁コード末尾0除去）| `1301.TSE` |
+| `--granularity` | `Daily` / `Minute` / `Trade` | `Daily` |
+| `--start` / `--end` | 期間（ISO8601） | `2024-01-01` |
+| `--initial-cash` | 初期資金（円） | `1000000` |
 
 自分の戦略ファイルを使いたい場合は `load_strategy_from_file()` で直接呼べます。
 
@@ -131,67 +123,59 @@ strategy = load_strategy_from_file(
 
 ---
 
-## UI 版（Rust UI + HTTP API）
+## Python helper 版 / UI 版（GUI + helper）
 
-Python エンジンと Rust UI を起動し、`POST /api/replay/load` でデータを投入します。  
-ロード後に以下の pane が自動生成されます。
+Phase 8 以降、UI 経由のバックテストは次の 2 通りです。
 
-- Kline（ローソク足）pane
-- Time & Sales pane
-- REPLAY 注文一覧 pane
-- REPLAY 買付余力 pane
+### A. GUI フォームから（最短）
+
+1. `cargo run -- --mode replay` で Rust UI を起動
+2. `File > Replay を開始...` メニューを選ぶ
+3. ダイアログで `instrument_id` / `start_date` / `end_date` / `granularity` / `strategy_file` / `initial_cash` を入力して `[開始]`
+4. ロード成功後、以下の pane が自動生成される
+   - Kline（ローソク足）pane
+   - Time & Sales pane
+   - REPLAY 注文一覧 pane
+   - REPLAY 買付余力 pane
+
+### B. Python helper から（GUI 起動済み or なし）
+
+GUI が既に起動していれば helper は **attach mode** で接続し、チャートと event stream を共有します。GUI が居なければ **in-process mode** で helper プロセス内で完結します（どちらも同じ API）。
+
+```bash
+uv run python -m engine.replay_session run \
+    --strategy docs/example/buy_and_hold.py \
+    --instrument 7203.TSE \
+    --start 2024-01-01 \
+    --end 2024-12-31 \
+    --granularity Daily \
+    --initial-cash 1000000
+```
+
+Python コードから組み込む例：
+
+```python
+from engine.replay_session import ReplaySession
+
+with ReplaySession() as s:
+    s.load("7203.TSE", "2024-01-01", "2024-12-31")
+    s.run(
+        strategy_file="docs/example/buy_and_hold.py",
+        on_event=print,
+        initial_cash=1_000_000,
+        strategy_init_kwargs={"instrument_id": "7203.TSE", "lot_size": 100},
+    )
+    print(s.portfolio)
+```
 
 ### 前提
 
 | 項目 | 確認方法 |
 |---|---|
-| `cargo build --release` 済み | `target/release/flowsurface.exe` が存在する |
+| `cargo build --release` 済み（GUI を使う場合） | `target/release/flowsurface.exe` が存在する |
 | `uv sync` 済み | `uv run python -c "import engine"` がエラーにならない |
 | `S:/j-quants/` にデータがある | `ls S:/j-quants/*.csv.gz` でファイルが見える |
-
-### 起動
-
-```bash
-cargo run -- --mode replay
-```
-
-### 戦略ファイルを指定する
-
-データロードと戦略起動は **2 ステップ**です。
-
-**ステップ 1: データだけロード**（`POST /api/replay/load`）
-
-```bash
-curl -X POST http://127.0.0.1:9876/api/replay/load ^
-  -H "Content-Type: application/json" ^
-  -d "{\"instrument_id\":\"7203.TSE\",\"start_date\":\"2024-01-01\",\"end_date\":\"2024-12-31\",\"granularity\":\"Daily\"}"
-```
-
-**ステップ 2: 戦略を指定してバックテスト開始**（`POST /api/replay/start`）
-
-```bash
-curl -X POST http://127.0.0.1:9876/api/replay/start ^
-  -H "Content-Type: application/json" ^
-  -d "{\"instrument_id\":\"7203.TSE\",\"start_date\":\"2024-01-01\",\"end_date\":\"2024-12-31\",\"granularity\":\"Daily\",\"strategy_id\":\"user-defined\",\"initial_cash\":\"1000000\",\"strategy_file\":\"docs/example/buy_and_hold.py\",\"strategy_init_kwargs\":{\"instrument_id\":\"7203.TSE\",\"lot_size\":100}}"
-```
-
-> **注意**: `strategy_file` は `/api/replay/start` に渡します。`/api/replay/load` はデータ件数確認のみで戦略を受け付けません。
-
-### スクリプトから一括実行する場合
-
-```bash
-uv run python docs/example/run_buy_and_hold_backtest_with_ui.py
-```
-
-```
-[1/5] Python エンジン起動 (port=19876)
-[2/5] Rust UI 起動 (--mode replay)
-[3/5] /api/replay/status 待機 → OK
-[4/5] POST /api/replay/load → HTTP 200 in 8.78s
-         bars_loaded=245
-         Rust UI に pane が自動生成
-[5/5] POST /api/replay/control (speed=100x) → HTTP 200
-```
+| attach mode を使う場合 | engine 起動時に `engine-session.json` が `%APPDATA%\flowsurface\` に書かれる（自動） |
 
 ### 速度の目安
 
@@ -212,7 +196,7 @@ uv run python docs/example/run_buy_and_hold_backtest_with_ui.py
 | 決定論性 | 保証（同一入力 → ビット一致） | pacing により保証しない |
 | 速度 | 最速（1ヶ月分 < 60s） | multiplier 依存 |
 | 用途 | 数値検証・CI | 目視・体感確認 |
-| 戦略指定 | コードから直接 | UI ダイアログ or HTTP body |
+| 戦略指定 | コードから直接 | GUI フォーム or `ReplaySession.run(strategy_file=...)` |
 
 ---
 
@@ -222,11 +206,6 @@ uv run python docs/example/run_buy_and_hold_backtest_with_ui.py
 
 J-Quants に板履歴がないため、`replay` モードでは `OrderBook` / `QuoteTick` を提供しません。  
 `on_order_book_*` / `on_quote_tick` を定義した戦略ファイルをロードすると warning が出ます（ブロックはしない）。
-
-### パラメータ入力 UI がない
-
-`strategy_init_kwargs` は現時点で HTTP body に JSON を直書きする形です。  
-フォーム UI は今後のフェーズで対応予定です。
 
 ### 自己責任
 
@@ -254,12 +233,22 @@ J-Quants に板履歴がないため、`replay` モードでは `OrderBook` / `Q
 cargo build --release
 ```
 
-### 30 秒待っても API が応答しない
+### attach mode が成立せず常に in-process になる
 
-`FLOWSURFACE_ENGINE_TOKEN` とエンジン側の `--token` が一致していない可能性があります。  
-スクリプトは `dev-token` を使っているため、手動起動エンジンのトークンと合わせてください。
+helper は `ws://127.0.0.1:19876/` を probe して engine の存在を確認します。失敗時は in-process にフォールバックする仕様です。次を確認してください。
+
+- GUI（または手動 `python -m engine ...`）が起動済みか
+- `engine-session.json` が `%APPDATA%\flowsurface\` に存在し、書かれた `pid` が生存しているか
+- 手動エンジンを使う場合は `FLOWSURFACE_ENGINE_TOKEN` が `--token` と一致しているか
+- `SCHEMA_MAJOR` が一致しているか
 
 ### `S:/j-quants/` が見つからない
 
-スクリプト内の `BASE_DIR` を実際のパスに変更してください。  
+環境変数 `JQUANTS_DIR` を実際のパスに設定してください。
+
+```bash
+JQUANTS_DIR="D:/my-jquants-data" uv run python -m engine.replay_session run ...
+```
+
+Python コードから使う場合は `ReplaySession(jquants_dir="D:/my-jquants-data")` で渡せます。  
 テスト用 fixtures で動作確認したい場合は `python/tests/fixtures` を指定し、銘柄を `1301.TSE` にすると動作します。

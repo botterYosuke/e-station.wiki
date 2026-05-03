@@ -9,7 +9,7 @@ e-station を使ううえで一番混乱しやすいのは、**live / replay の
 |---|---|---|
 | 目的 | リアルタイム監視・実運用 | 検証・振り返り・仮想売買 |
 | 起動 | `--mode live` | `--mode replay` |
-| データの入り方 | ストリーム購読 | `/api/replay/load` |
+| データの入り方 | ストリーム購読 | GUI `File > Replay を開始...` フォーム / Python `ReplaySession.load(...)` |
 | 注文 | 立花証券 live 注文 | `venue="replay"` の仮想注文 |
 | 買付余力 | 実口座 | 仮想ポートフォリオ |
 

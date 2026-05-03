@@ -83,19 +83,20 @@ live で立花証券を使う場合は、アプリ本体だけでなく Python �
 - セッション切れ時は再ログイン導線が必要になる
 - live と replay はモードをまたいで共有しない
 
-## HTTP API
+## 外部連携 / 自動化
 
-ローカル HTTP API は **自動化・E2E・外部ツール連携** の入口です。
+Phase 8 でローカル HTTP API（ポート 9876）は完全廃止され、外部連携の入口は **Python helper（`engine.replay_session`）** に一本化されました。
 
 代表的な用途:
 
-- replay データ投入
-- replay 速度変更
-- screenshot / state 保存
-- pane 制御
-- 注文一覧やポートフォリオ取得
+- replay データ投入: `ReplaySession.load(...)`
+- replay 戦略実行: `ReplaySession.run(strategy_file=..., on_event=...)`
+- replay 速度変更: `ReplaySession.set_speed(...)`
+- 仮想注文の投入: `ReplaySession.submit_order(...)`
+- portfolio / status snapshot: `ReplaySession.portfolio` / `.status`
+- live ログイン（テスト用途）: `LiveSession.login()`
 
-REPLAY 系エンドポイントは **`--mode replay` のときだけ有効**です。
+GUI が起動済みなら helper は **attach mode** で接続して event stream を共有し、GUI なしなら **in-process mode** で完結します。CLI 入口は `python -m engine.replay_session run ...`。
 
 ## 設定を詰める順番
 

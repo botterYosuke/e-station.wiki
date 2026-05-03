@@ -67,38 +67,25 @@ uv run python scripts/smoke_tachibana_login.py
 
 REST snapshot → WS 接続 → KP/FD フレーム受信のどこで切れているかを 5 ステップで出力します。
 
-## 注文 API
+## 注文
 
-### `/api/order/submit` が常に 503
+### HTTP 注文 API が応答しない / `connection refused` on port 9876
 
-`FLOWSURFACE_ORDER_GUARD_ENABLED=1` を設定して起動すると有効化されます。誤発注防止のため明示的な opt-in が必要な仕様です。
-
-| HTTP | コード | 状況 |
-|---|---|---|
-| 503 | `ORDER_GUARD_NOT_CONFIGURED` | env 未設定 |
-| 503 | `REPLAY_MODE_ACTIVE` | replay モード起動中に live 発注 API を叩いた |
-| 409 | `MARKET_CLOSED` | 立会時間外 |
-| 429 | `RATE_LIMITED` | 発注レート上限超過 |
-
-詳細は [Orders](orders.md) を参照。
+Phase 8 でローカル HTTP API（`POST /api/order/...` / `POST /api/replay/...`）は完全廃止されました。発注は GUI の Order Entry ペイン、もしくは Python `LiveSession` 経由に移行してください。詳細は [Orders](orders.md) を参照。
 
 ## Replay
 
-### `/api/replay/start` が 400 で返る
+### `Replay を開始...` で `strategy_file` を空のまま開始した
 
-`strategy_file` は **必須**パラメータです。省略・空文字どちらも 400 になります。`buy_and_hold` を使いたい場合は次のように明示します。
-
-```json
-{ "strategy_file": "examples/strategies/buy_and_hold.py", "..." }
-```
+GUI フォームの `strategy_file` は必須項目です。空のままだとフォーム側で弾かれます。CLI（`python -m engine.replay_session run`）でも `--strategy` の指定が必須です。
 
 ### `Subscribe: unknown venue 'replay'` がログに出る
 
 Python は replay を実 venue として登録しないため、`Subscribe` / `FetchKlines` は仕様上拒否されます。チャートの初期履歴は出ず、streaming で push される `KlineUpdate` を受信して 1 本ずつ積まれていきます。バグではありません。
 
-### `/api/replay/control` で speed 以外が効かない
+### 速度変更は `set_speed()` のみ（pause / resume なし）
 
-N1 スコープでは `action="speed"` のみサポート。`pause` / `resume` などは未実装で 400 を返します。
+`ReplaySession.set_speed(multiplier)` で速度切替のみサポート。`pause` / `resume` 相当は未実装です。停止したい場合は `ReplaySession.stop()`（または `Ctrl-C`）で run() を抜けてください。
 
 ### 速度キャップ
 
@@ -111,6 +98,10 @@ N1 スコープでは `action="speed"` のみサポート。`pause` / `resume` �
 ### 5 銘柄目をロードできない
 
 `MAX_REPLAY_INSTRUMENTS = 4`。同時に扱える銘柄は 4 件までです。
+
+### `EngineBusy` event を受信した
+
+engine 内 state machine（ReplayState / LiveState）が遷移を拒否したサインです。例えば `Loaded` 中にもう一度 `LoadReplayData` を投げると `EngineBusy` が返ります。GUI と Python helper を同時に発火させた場合は **first-come-first-served**。helper 側では `BusyError` 例外として surfacing します。
 
 ## UI 全般
 

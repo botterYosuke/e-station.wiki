@@ -13,9 +13,8 @@
 | **外部エンジンに attach** | `FLOWSURFACE_ENGINE_TOKEN` を Python 側 `--token` と一致させる |
 | **立花証券 dev 自動ログイン**（debug ビルドのみ） | `.env` に `DEV_TACHIBANA_USER_ID` / `DEV_TACHIBANA_PASSWORD` / `DEV_TACHIBANA_DEMO=true` |
 | **本番 URL への発注** | `TACHIBANA_ALLOW_PROD=1`（未設定なら HTTP 送信は遮断される） |
-| **`/api/order/submit` を有効化** | `FLOWSURFACE_ORDER_GUARD_ENABLED=1`（未設定なら 503 になる） |
 | **replay** | `S:/j-quants/` 配下に J-Quants 月次 CSV.gz（`JQUANTS_DIR` で上書き可） |
-| **replay スクリプト経由** | `bash scripts/run-replay-debug.sh <strategy.py> <instrument_id> <start_date> <end_date>` |
+| **replay を CLI から駆動** | `uv run python -m engine.replay_session run --strategy <.py> --instrument <id> --start <date> --end <date>` |
 
 `.env` のひな形は [.env.example](../../.env.example) を参照してください。release ビルドでは安全装置として `DEV_TACHIBANA_*` の自動ログイン fast path は **無効**です。
 
@@ -38,7 +37,8 @@ cargo run -- --mode replay
 ```
 
 - 過去データの再生と仮想注文を行うモード
-- 起動後に HTTP API から `/api/replay/load` を呼んで対象データを読み込む
+- 起動後に GUI メニュー `File > Replay を開始...` のフォームで銘柄・期間・戦略ファイルを指定する
+- 外部スクリプトから動かす場合は `python -m engine.replay_session run ...`（GUI 起動済みなら自動で attach し、チャートも同時に動く）
 - 読み込み成功後、REPLAY 用のペインが自動生成される
 
 ## 画面の見取り図
@@ -67,7 +67,7 @@ cargo run -- --mode replay
 ### 2. replay で検証面を作る
 
 1. `cargo run -- --mode replay` で起動
-2. `POST /api/replay/load` で銘柄と期間をロード
+2. `File > Replay を開始...` メニューで銘柄・期間・戦略ファイル・初期資金を指定して開始
 3. 自動生成された Candle / Time & Sales / REPLAY 注文一覧を確認
 4. 必要なら `ReplayControl` ペインで速度を `1x / 10x / 100x` に切り替える
 
@@ -108,7 +108,7 @@ cargo run -- --mode replay
 | 板データ | 使える | 基本使わない / Depth 系は主役ではない |
 | 注文 | 立花証券 live 注文 | 仮想注文 |
 | 買付余力 | 実口座ベース | 仮想ポートフォリオベース |
-| データ投入 | 自動購読 | `/api/replay/load` で明示投入 |
+| データ投入 | 自動購読 | GUI フォーム or `python -m engine.replay_session run` で明示投入 |
 
 ## 迷ったときのおすすめ構成
 

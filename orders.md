@@ -11,28 +11,24 @@ e-station の注文まわりは、**live** と **replay** で役割がはっき�
 
 同じ「注文 UI」に見えても、裏側の扱いは別物です。
 
-## HTTP 注文 API
+## 注文の入口
 
-live 注文は UI 経由のほか、ローカル HTTP API からも操作できます。
+Phase 8 でローカル HTTP 注文 API（`POST /api/order/submit` など）は完全廃止されました。現在のサポート経路は次の 2 つです。
 
-| エンドポイント | 用途 |
+| 経路 | 用途 |
 |---|---|
-| `POST /api/order/submit` | 新規発注 |
-| `POST /api/order/modify` | 訂正 |
-| `POST /api/order/cancel` | 個別取消 |
-| `POST /api/order/cancel-all` | 全取消 |
-| `GET  /api/order/list` | 注文一覧取得 |
+| **GUI の Order Entry / Order List ペイン** | 通常の手動発注。本番運用は GUI を推奨 |
+| **Python `LiveSession`**（`engine.replay_session.LiveSession`） | pytest / E2E スモークなど自動化用途 |
 
-> **`/api/order/submit` は既定で 503 を返します。** 本気で発注を有効化するときだけ `FLOWSURFACE_ORDER_GUARD_ENABLED=1` を設定して起動してください。誤操作防止のための明示的な opt-in です。
+`LiveSession` は GUI 起動済みなら attach mode、なければ in-process mode で動きます。本番運用としての helper 経由発注は明示的に非サポートで、テスト用途に限ります。
 
-### よく出るエラーコード
+```python
+from engine.replay_session import LiveSession
 
-| HTTP | コード | 状況 |
-|---|---|---|
-| 409 | `MARKET_CLOSED` | 立会時間外 |
-| 429 | `RATE_LIMITED` | 単位時間あたりの発注上限超過 |
-| 503 | `ORDER_GUARD_NOT_CONFIGURED` | `FLOWSURFACE_ORDER_GUARD_ENABLED=1` 未設定 |
-| 503 | `REPLAY_MODE_ACTIVE` | `--mode replay` 起動中に live 発注 API を叩いた |
+with LiveSession(venue="tachibana", demo=True) as s:
+    s.login()  # demo は env / engine 側保存済み credential を使う
+    # submit/modify/cancel は Phase 8.3 で順次追加
+```
 
 ## live 注文
 
