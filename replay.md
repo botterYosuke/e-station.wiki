@@ -87,6 +87,65 @@ class MyStrategy(Strategy):
 - `__init__` の引数は GUI フォームの `strategy_init_kwargs`、または `ReplaySession.run(strategy_init_kwargs=...)` で渡せます
 - サンプルは [`docs/example/`](../../example/) にあります（`buy_and_hold.py`）
 
+### `SCENARIO` 定数で再現条件を戦略ファイルに埋め込む
+
+戦略 `.py` に `SCENARIO` 定数を書くと、**「この .py 1 本」で replay を再現**できます。
+
+```python
+# docs/example/buy_and_hold.py
+from typing import TypedDict
+
+class Scenario(TypedDict):
+    schema_version: int
+    instrument: str
+    start: str
+    end: str
+    granularity: str
+    initial_cash: int
+
+SCENARIO: Scenario = {
+    "schema_version": 1,
+    "instrument": "1301.TSE",
+    "start": "2025-01-06",
+    "end": "2025-03-31",
+    "granularity": "1m",
+    "initial_cash": 1_000_000,
+}
+
+class MyStrategy(Strategy):
+    ...
+```
+
+**利点:**
+
+- CLI で `--instrument` / `--start` / `--end` を省略できる（`SCENARIO` が代わりに使われる）
+- GUI の `File > 開く…` で `.py` を選ぶと `File > Replay を開始...` フォームに自動入力される
+- git diff が綺麗で、戦略と条件がセットで管理できる
+
+**CLI での使い方（`SCENARIO` があれば引数を省略できる）:**
+
+```bash
+# SCENARIO に instrument/start/end が書かれていれば引数不要
+uv run python -m engine.replay_session run \
+    --strategy docs/example/buy_and_hold.py
+
+# CLI 引数を渡した場合は SCENARIO より優先される
+uv run python -m engine.replay_session run \
+    --strategy docs/example/buy_and_hold.py \
+    --instrument 7203.TSE  # SCENARIO の instrument を上書き
+```
+
+**`上書き保存（Save）` / `名前を付けて保存…（Save As）` での書き戻し:**
+
+GUI でフォームのフィールドを変更して保存すると、`.py` 内の `SCENARIO` ブロックだけが書き換えられます。戦略コード・コメント・import はそのまま保持されます。
+
+| 操作 | 動作 |
+|---|---|
+| `Ctrl+S`（上書き保存） | 開いている `.py` の `SCENARIO` を更新する |
+| `Ctrl+Shift+S`（名前を付けて保存） | `.py` をコピーして新パスに書き出す。コピー先の `SCENARIO` を新しい値で書き換える |
+
+詳細は [ファイル操作](file-menu.md) を参照してください。
+
 ### live/replay 互換のために気をつけること
 
 - `on_trade_tick` / `on_bar` を中心に書く

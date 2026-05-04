@@ -136,3 +136,15 @@ cargo run -- --mode replay
 - 中央下: 自動生成された `Time & Sales`
 - 別ペイン: `ReplayControl`
 - 補助: `Order List (REPLAY)` / `Buying Power (REPLAY)`
+
+---
+
+## プラットフォームごとの注意
+
+### Linux
+
+Linux ではメニューバーが OS ネイティブ（GTK）ではなく、**アプリ内ウィジェットとして描画**されます。タイトルバー直下にメニューバーが表示されます。メニュー項目・キーボードショートカットの動作は Windows / macOS と変わりません。
+
+### macOS
+
+`Cmd+Q` は OS が処理するため、未保存変更の確認ダイアログが出ずにそのまま終了します（既知の制約）。終了前に `Cmd+S` で保存してください。

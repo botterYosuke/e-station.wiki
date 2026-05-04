@@ -83,18 +83,20 @@ Flowsurface 由来の強みは、単なるローソク足表示ではなく、**
 1. [Getting Started](https://github.com/botterYosuke/e-station/wiki/getting-started)  
    起動方法、`live / replay` の違い、最初の 10 分で触るべき操作。
 2. [Modes & Venues](https://github.com/botterYosuke/e-station/wiki/modes-and-venues)  
-   live / replay、国内株 / 暗号資産、Depth / Replay / 注文の対応範囲。
+   live / replay、国内株 / 暗号資産、Depth / Replay / 注文の対応範囲。GUI からのモード切替。
 3. [Charts](https://github.com/botterYosuke/e-station/wiki/charts)  
    Heatmap / Kline / Footprint / DOM / Time & Sales / Comparison の見どころ。
 4. [Replay](https://github.com/botterYosuke/e-station/wiki/replay)  
-   REPLAY モードの起動、データ投入、速度制御、仮想注文。
+   REPLAY モードの起動、データ投入、速度制御、仮想注文、`SCENARIO` 定数。
 5. [バックテスト](https://github.com/botterYosuke/e-station/wiki/backtest)  
    headless 版と Rust UI 版の 2 通りの実行方法、パラメータの変え方、現時点の制約。
-6. [Orders](https://github.com/botterYosuke/e-station/wiki/orders)  
+6. [ファイル操作](https://github.com/botterYosuke/e-station/wiki/file-menu)  
+   Save / Open / キーボードショートカット / 未保存変更の確認ダイアログ。
+7. [Orders](https://github.com/botterYosuke/e-station/wiki/orders)  
    立花証券の live 注文と、REPLAY 注文一覧 / 仮想買付余力の違い。
-6. [Settings](https://github.com/botterYosuke/e-station/wiki/settings)  
+8. [Settings](https://github.com/botterYosuke/e-station/wiki/settings)  
    レイアウト、テーマ、データ保存先、外部連携、接続まわり。
-7. [Troubleshooting](https://github.com/botterYosuke/e-station/wiki/troubleshooting)  
+9. [Troubleshooting](https://github.com/botterYosuke/e-station/wiki/troubleshooting)  
    起動できない / 注文が 503 / replay の挙動が変などを逆引きで解決する。
 
 ## 参照元と謝辞
