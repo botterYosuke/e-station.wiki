@@ -17,7 +17,7 @@ e-station の REPLAY モードを使うと、J-Quants の過去データで **�
 
 ### 最小の例
 
-`docs/example/buy_and_hold.py` をコピーして出発点にするのが最も簡単です。
+`examples/test_strategy_daily.py` をコピーして出発点にするのが最も簡単です。
 
 ```python
 from nautilus_trader.config import StrategyConfig
@@ -63,7 +63,7 @@ class MyStrategy(Strategy):
 
 | ファイル | 内容 |
 |---|---|
-| [`docs/example/buy_and_hold.py`](../../example/buy_and_hold.py) | 最初の Bar で 1 lot 買い → ホールド |
+| [`examples/test_strategy_daily.py`](../../examples/test_strategy_daily.py) | 最初の Bar で 1 lot 買い → ホールド |
 
 ロード単体の動作確認:
 
@@ -71,7 +71,7 @@ class MyStrategy(Strategy):
 uv run python -c "
 from pathlib import Path
 from engine.nautilus.strategy_loader import load_strategy_from_file
-s = load_strategy_from_file(Path('docs/example/buy_and_hold.py'), {'instrument_id': '1301.TSE'})
+s = load_strategy_from_file(Path('examples/test_strategy_daily.py'), {'instrument_id': '1301.TSE'})
 print(type(s).__name__)
 "
 ```
@@ -89,7 +89,7 @@ UI を起動せず Python だけでバックテストを完結させます。
 
 ```bash
 uv run python -m engine.replay_session run \
-    --strategy docs/example/buy_and_hold.py \
+    --strategy examples/test_strategy_daily.py \
     --instrument 7203.TSE \
     --start 2024-01-01 \
     --end 2024-12-31 \
@@ -116,7 +116,7 @@ from pathlib import Path
 from engine.nautilus.strategy_loader import load_strategy_from_file
 
 strategy = load_strategy_from_file(
-    Path("docs/example/buy_and_hold.py"),
+    Path("examples/test_strategy_daily.py"),
     {"instrument_id": "7203.TSE", "lot_size": 100},
 )
 ```
@@ -142,9 +142,12 @@ Phase 8 以降、UI 経由のバックテストは次の 2 通りです。
 
 GUI が既に起動していれば helper は **attach mode** で接続し、チャートと event stream を共有します。GUI が居なければ **in-process mode** で helper プロセス内で完結します（どちらも同じ API）。
 
+> attach mode の人手確認手順（pane 自動生成・bar 蓄積・session ファイル削除など
+> の観測点チェックリスト）は [python/tests/test_replay_session_attach_manual_smoke.md](../../python/tests/test_replay_session_attach_manual_smoke.md) にあります。
+
 ```bash
 uv run python -m engine.replay_session run \
-    --strategy docs/example/buy_and_hold.py \
+    --strategy examples/test_strategy_daily.py \
     --instrument 7203.TSE \
     --start 2024-01-01 \
     --end 2024-12-31 \
@@ -160,7 +163,7 @@ from engine.replay_session import ReplaySession
 with ReplaySession() as s:
     s.load("7203.TSE", "2024-01-01", "2024-12-31")
     s.run(
-        strategy_file="docs/example/buy_and_hold.py",
+        strategy_file="examples/test_strategy_daily.py",
         on_event=print,
         initial_cash=1_000_000,
         strategy_init_kwargs={"instrument_id": "7203.TSE", "lot_size": 100},

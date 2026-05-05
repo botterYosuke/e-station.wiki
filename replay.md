@@ -41,7 +41,7 @@ GUI を起動しなくても Python だけで完結します。GUI が起動済�
 
 ```bash
 uv run python -m engine.replay_session run \
-    --strategy docs/example/buy_and_hold.py \
+    --strategy examples/test_strategy_daily.py \
     --instrument 7203.TSE \
     --start 2024-01-01 \
     --end 2024-03-31 \
@@ -64,7 +64,7 @@ from engine.replay_session import ReplaySession
 with ReplaySession() as s:
     s.load("7203.TSE", "2024-01-01", "2024-03-31")
     s.run(
-        strategy_file="docs/example/buy_and_hold.py",
+        strategy_file="examples/test_strategy_daily.py",
         on_event=lambda evt: print(evt),
     )
     print(s.portfolio)
@@ -85,14 +85,14 @@ class MyStrategy(Strategy):
 ```
 
 - `__init__` の引数は GUI フォームの `strategy_init_kwargs`、または `ReplaySession.run(strategy_init_kwargs=...)` で渡せます
-- サンプルは [`docs/example/`](../../example/) にあります（`buy_and_hold.py`）
+- サンプルは [`examples/`](../../examples/) にあります（`test_strategy_daily.py` (and variants `test_strategy_minute.py`, `test_strategy_trade.py`)）
 
 ### `SCENARIO` 定数で再現条件を戦略ファイルに埋め込む
 
 戦略 `.py` に `SCENARIO` 定数を書くと、**「この .py 1 本」で replay を再現**できます。
 
 ```python
-# docs/example/buy_and_hold.py
+# examples/test_strategy_daily.py
 from typing import TypedDict
 
 class Scenario(TypedDict):
@@ -127,11 +127,11 @@ class MyStrategy(Strategy):
 ```bash
 # SCENARIO に instrument/start/end が書かれていれば引数不要
 uv run python -m engine.replay_session run \
-    --strategy docs/example/buy_and_hold.py
+    --strategy examples/test_strategy_daily.py
 
 # CLI 引数を渡した場合は SCENARIO より優先される
 uv run python -m engine.replay_session run \
-    --strategy docs/example/buy_and_hold.py \
+    --strategy examples/test_strategy_daily.py \
     --instrument 7203.TSE  # SCENARIO の instrument を上書き
 ```
 
