@@ -5,15 +5,16 @@ e-station の REPLAY は、単なるチャート再生ではなく、**NautilusT
 ## 最初に押さえること
 
 - REPLAY は **`--mode replay` で起動**する
-- データ投入は **GUI メニュー `File > Replay を開始...` のフォーム**、もしくは **`python -m engine.replay_session run ...`** から行う
+- データ投入は **メニューバー上の Replay コントロールバー**（入力欄に直接入力）、もしくは **`python -m engine.replay_session run ...`** から行う
 - 読み込み後、Candle / Time & Sales / REPLAY 注文一覧 / REPLAY 買付余力が自動生成される
+- 再生制御（▶ 再生 / ⏸ 一時停止 / ⏭ Step+ / ⏮ Step- / ⏹ 停止）はメニューバー上のボタンで操作する
 - 速度は `ReplayControl` ペイン、または Python helper の `ReplaySession.set_speed(...)` で切り替える
-- 戦略ファイル（`.py`）は **GUI フォームの `strategy_file` 欄**、もしくは CLI の `--strategy` で必須指定する
+- 戦略ファイル（`.py`）は **Replay コントロールバーのファイル選択**、もしくは CLI の `--strategy` で必須指定する
 - 同時に扱える銘柄は **最大 4 件**（`MAX_REPLAY_INSTRUMENTS = 4`）
 - `ReplayControl` ペインは現時点で **永続化されない**（再起動すると消える）
 - replay モードは `saved-state.json` を **読みも書きもしない**（live のレイアウトを汚さない）
 
-> Phase 8 でローカル HTTP API（ポート 9876）は完全廃止されました。`curl POST /api/replay/...` 経由の起動経路は使えません。代わりに GUI フォームか Python helper を使ってください。
+> Phase 8 でローカル HTTP API（ポート 9876）は完全廃止されました。`curl POST /api/replay/...` 経由の起動経路は使えません。代わりに Replay コントロールバーか Python helper を使ってください。
 
 ## 起動
 
@@ -26,14 +27,15 @@ cargo run -- --mode replay
 ### A. GUI から（最短）
 
 1. `cargo run -- --mode replay` で起動する（GUI が空ペイン状態で待機）
-2. `File > Replay を開始...` を選ぶ
-3. 表示されるダイアログに次を入力する
-   - `instrument_id` 例: `7203.TSE`
-   - `start_date` / `end_date` 例: `2024-01-01` / `2024-03-31`
-   - `granularity` `Daily` / `Minute` / `Trade`
-   - `strategy_file` `.py` を選択
-   - `initial_cash` 例: `1000000`
-4. `[開始]` を押すと REPLAY 用ペインが自動生成され、tick が流れ始める
+2. メニューバー下段（Replay コントロールバー）の入力欄に次を入力する
+   - `銘柄` 例: `7203.TSE`
+   - `開始` / `終了` 例: `2024-01-01` / `2024-03-31`
+   - `粒度` `Daily` / `Minute` / `Trade`
+   - 戦略ファイルボタンで `.py` を選択
+   - `初期資金` 例: `1000000`
+3. **`▶ 再生`** ボタンを押すと REPLAY 用ペインが自動生成され、tick が流れ始める
+
+再生中は **`⏸ 一時停止`** / **`⏭ Step+`**（1 粒度分前進）/ **`⏮ Step-`**（1 粒度分後退）/ **`⏹ 停止`** で制御できる。
 
 ### B. Python helper / CLI から
 
@@ -119,7 +121,7 @@ class MyStrategy(Strategy):
 **利点:**
 
 - CLI で `--instrument` / `--start` / `--end` を省略できる（`SCENARIO` が代わりに使われる）
-- GUI の `File > 開く…` で `.py` を選ぶと `File > Replay を開始...` フォームに自動入力される
+- GUI の `File > 開く…` で `.py` を選ぶと Replay コントロールバーの入力欄に自動入力される
 - git diff が綺麗で、戦略と条件がセットで管理できる
 
 **CLI での使い方（`SCENARIO` があれば引数を省略できる）:**
