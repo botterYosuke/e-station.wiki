@@ -77,6 +77,8 @@ Flowsurface 由来の強みは、単なるローソク足表示ではなく、**
 
 - [Modes & Venues](https://github.com/botterYosuke/e-station/wiki/modes-and-venues)  
   live / replay の違いと、どの市場で何が使えるかを 1 枚で把握できます。
+- [ライブ戦略実行](https://github.com/botterYosuke/e-station/wiki/live-strategy)  
+  REPLAY で検証した戦略を、そのまま立花証券の本番ストリームで動かす方法。
 
 ## 何から読めばいい？
 
@@ -90,6 +92,8 @@ Flowsurface 由来の強みは、単なるローソク足表示ではなく、**
    REPLAY モードの起動、データ投入、速度制御、仮想注文、`SCENARIO` 定数。
 5. [バックテスト](https://github.com/botterYosuke/e-station/wiki/backtest)  
    headless 版と Rust UI 版の 2 通りの実行方法、パラメータの変え方、現時点の制約。
+6. [ライブ戦略実行](https://github.com/botterYosuke/e-station/wiki/live-strategy)  
+   `LiveSession.run()` による戦略の live 実行、`max_qty` / `max_notional_jpy` 安全装置、IPC イベント、GUI 余力パネル連携。
 6. [ファイル操作](https://github.com/botterYosuke/e-station/wiki/file-menu)  
    Save / Open / キーボードショートカット / 未保存変更の確認ダイアログ。
 7. [Orders](https://github.com/botterYosuke/e-station/wiki/orders)  
