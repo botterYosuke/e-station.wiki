@@ -1,4 +1,4 @@
-# バックテスト
+﻿# バックテスト
 
 e-station の REPLAY モードを使うと、J-Quants の過去データで **自分で書いた戦略** を検証できます。  
 実行経路は 2 通りあります。
@@ -63,7 +63,7 @@ class MyStrategy(Strategy):
 
 | ファイル | 内容 |
 |---|---|
-| [`examples/test_strategy_daily.py`](../../examples/test_strategy_daily.py) | 最初の Bar で 1 lot 買い → ホールド |
+| [`examples/test_strategy_daily.py`](https://github.com/botterYosuke/e-station/blob/main/examples/test_strategy_daily.py) | 最初の Bar で 1 lot 買い → ホールド |
 
 ロード単体の動作確認:
 
@@ -143,7 +143,7 @@ Phase 8 以降、UI 経由のバックテストは次の 2 通りです。
 GUI が既に起動していれば helper は **attach mode** で接続し、チャートと event stream を共有します。GUI が居なければ **in-process mode** で helper プロセス内で完結します（どちらも同じ API）。
 
 > attach mode の人手確認手順（pane 自動生成・bar 蓄積・session ファイル削除など
-> の観測点チェックリスト）は [python/tests/test_replay_session_attach_manual_smoke.md](../../python/tests/test_replay_session_attach_manual_smoke.md) にあります。
+> の観測点チェックリスト）は [python/tests/test_replay_session_attach_manual_smoke.md](https://github.com/botterYosuke/e-station/blob/main/python/tests/test_replay_session_attach_manual_smoke.md) にあります。
 
 ```bash
 uv run python -m engine.replay_session run \
@@ -213,7 +213,7 @@ J-Quants に板履歴がないため、`replay` モードでは `OrderBook` / `Q
 ### 自己責任
 
 戦略コードはエンジンと **同じプロセス内** で実行されます。  
-バグによる誤発注・暴走・想定外の損失はユーザーの責任です（詳細は [README の「戦略は自己責任」](../../README.md#戦略は自己責任) を参照）。
+バグによる誤発注・暴走・想定外の損失はユーザーの責任です（詳細は [README の「戦略は自己責任」](https://github.com/botterYosuke/e-station/blob/main/README.md#戦略は自己責任) を参照）。
 
 ---
 

@@ -1,4 +1,4 @@
-# ファイル操作（File メニュー）
+﻿# ファイル操作（File メニュー）
 
 `File` メニューとキーボードショートカットで、レイアウトや戦略ファイルの保存・読み込みができます。
 
@@ -31,7 +31,7 @@
 2. `SCENARIO` 定数が含まれている場合はメニューバーの Replay コントロールバー（入力欄）に値が自動入力される
 3. `SCENARIO` が無い場合は入力欄を手入力する
 
-`SCENARIO` 定数の書き方は [Replay](replay.md) を参照してください。
+`SCENARIO` 定数の書き方は [Replay](replay) を参照してください。
 
 ---
 
@@ -69,7 +69,7 @@
 
 - **開く…（Open）** で別ファイルを読み込もうとしたとき
 - **終了（Ctrl+Q）** でアプリを閉じようとしたとき
-- **モード切替**（live ↔ replay）しようとしたとき（[Modes & Venues](modes-and-venues.md) 参照）
+- **モード切替**（live ↔ replay）しようとしたとき（[Modes & Venues](modes-and-venues) 参照）
 
 | ボタン | 動作 |
 |---|---|
@@ -93,6 +93,6 @@ Windows / macOS / Linux すべてで **アプリ内ウィジェットとして�
 
 ## 関連ページ
 
-- [Replay](replay.md) — `SCENARIO` 定数の書き方・replay モードでの戦略ファイル操作
-- [Modes & Venues](modes-and-venues.md) — live / replay 切替の詳細
-- [Settings](settings.md) — レイアウト・自動保存・データ保存先
+- [Replay](replay) — `SCENARIO` 定数の書き方・replay モードでの戦略ファイル操作
+- [Modes & Venues](modes-and-venues) — live / replay 切替の詳細
+- [Settings](settings) — レイアウト・自動保存・データ保存先

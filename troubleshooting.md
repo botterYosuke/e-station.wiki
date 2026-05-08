@@ -1,4 +1,4 @@
-# Troubleshooting
+﻿# Troubleshooting
 
 「設定したはずなのに動かない」「ログにこのメッセージが出る」を起点に逆引きできるページです。  
 ログの場所は **release** ビルドが `~/AppData/Roaming/flowsurface/flowsurface-current.log`、**debug** ビルドはターミナル stdout です。
@@ -71,7 +71,7 @@ REST snapshot → WS 接続 → KP/FD フレーム受信のどこで切れてい
 
 ### HTTP 注文 API が応答しない / `connection refused` on port 9876
 
-Phase 8 でローカル HTTP API（`POST /api/order/...` / `POST /api/replay/...`）は完全廃止されました。発注は GUI の Order Entry ペイン、もしくは Python `LiveSession` 経由に移行してください。詳細は [Orders](orders.md) を参照。
+Phase 8 でローカル HTTP API（`POST /api/order/...` / `POST /api/replay/...`）は完全廃止されました。発注は GUI の Order Entry ペイン、もしくは Python `LiveSession` 経由に移行してください。詳細は [Orders](orders) を参照。
 
 ## Replay
 

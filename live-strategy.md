@@ -1,4 +1,4 @@
-# ライブ戦略実行
+﻿# ライブ戦略実行
 
 e-station の **Live 戦略実行** は、NautilusTrader の `TradingNode` を live モードで起動し、立花証券 e支店のリアルタイムストリームに直接つなぐ機能です。REPLAY で検証した戦略を、同じ `.py` ファイルのまま本番ストリームで動かせます。
 
@@ -115,7 +115,7 @@ class MyLiveStrategy(Strategy):
 
 | ファイル | 内容 |
 |---|---|
-| [`examples/strategies/live_sample.py`](../../examples/strategies/live_sample.py) | E2E 確認用のシンプルな live サンプル |
+| [`examples/strategies/live_sample.py`](https://github.com/botterYosuke/e-station/blob/main/examples/strategies/live_sample.py) | E2E 確認用のシンプルな live サンプル |
 
 ---
 

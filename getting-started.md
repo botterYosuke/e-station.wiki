@@ -1,4 +1,4 @@
-# Getting Started
+﻿# Getting Started
 
 ![e-station overview](assets/screenshot.png)
 
@@ -16,7 +16,7 @@
 | **replay** | `S:/j-quants/` 配下に J-Quants 月次 CSV.gz（`JQUANTS_DIR` で上書き可） |
 | **replay を CLI から駆動** | `uv run python -m engine.replay_session run --strategy <.py> --instrument <id> --start <date> --end <date>` |
 
-`.env` のひな形は [.env.example](../../.env.example) を参照してください。release ビルドでは安全装置として `DEV_TACHIBANA_*` の自動ログイン fast path は **無効**です。
+`.env` のひな形は [.env.example](https://github.com/botterYosuke/e-station/blob/main/.env.example) を参照してください。release ビルドでは安全装置として `DEV_TACHIBANA_*` の自動ログイン fast path は **無効**です。
 
 ## 起動パターン
 

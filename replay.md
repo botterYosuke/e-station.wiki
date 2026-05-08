@@ -1,4 +1,4 @@
-# Replay
+﻿# Replay
 
 e-station の REPLAY は、単なるチャート再生ではなく、**NautilusTrader ベースの再生エンジン**と **デスクトップ UI** をつないだ検証モードです。
 
@@ -87,7 +87,7 @@ class MyStrategy(Strategy):
 ```
 
 - `__init__` の引数は GUI フォームの `strategy_init_kwargs`、または `ReplaySession.run(strategy_init_kwargs=...)` で渡せます
-- サンプルは [`examples/`](../../examples/) にあります（`test_strategy_daily.py` (and variants `test_strategy_minute.py`, `test_strategy_trade.py`)）
+- サンプルは [`examples/`](https://github.com/botterYosuke/e-station/blob/main/examples/) にあります（`test_strategy_daily.py` (and variants `test_strategy_minute.py`, `test_strategy_trade.py`)）
 
 ### `SCENARIO` 定数で再現条件を戦略ファイルに埋め込む
 
@@ -146,7 +146,7 @@ GUI でフォームのフィールドを変更して保存すると、`.py` 内�
 | `Ctrl+S`（上書き保存） | 開いている `.py` の `SCENARIO` を更新する |
 | `Ctrl+Shift+S`（名前を付けて保存） | `.py` をコピーして新パスに書き出す。コピー先の `SCENARIO` を新しい値で書き換える |
 
-詳細は [ファイル操作](file-menu.md) を参照してください。
+詳細は [ファイル操作](file-menu) を参照してください。
 
 ### live/replay 互換のために気をつけること
 
@@ -237,4 +237,4 @@ Python helper の主要 API：
 
 GUI を触らずに検証フローを回したい場合の中心はこの 5 本です。
 
-Python スクリプトで一連の操作を自動化する方法は [バックテスト](backtest.md) を参照してください。
+Python スクリプトで一連の操作を自動化する方法は [バックテスト](backtest) を参照してください。
